@@ -54,6 +54,13 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
     Route::put('/settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
 
+    // Student Management
+    Route::get('/students/import', [App\Http\Controllers\Admin\StudentController::class, 'importForm'])->name('students.import');
+    Route::post('/students/import', [App\Http\Controllers\Admin\StudentController::class, 'import'])->name('students.import.store');
+    Route::get('/students/template', [App\Http\Controllers\Admin\StudentController::class, 'downloadTemplate'])->name('students.template');
+    Route::get('/students/export', [App\Http\Controllers\Admin\StudentController::class, 'export'])->name('students.export');
+    Route::resource('students', App\Http\Controllers\Admin\StudentController::class)->except(['show']);
+
     // Subject Management
     Route::resource('subjects', App\Http\Controllers\Admin\SubjectController::class);
 

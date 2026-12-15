@@ -19,6 +19,14 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::middleware('auth:sanctum')->prefix('v1')->name('api.v1.')->group(function () {
+    // Students
+    Route::get('/students', [App\Http\Controllers\Api\StudentController::class, 'index'])->name('students.index');
+    Route::post('/students', [App\Http\Controllers\Api\StudentController::class, 'store'])->name('students.store');
+    Route::post('/students/import', [App\Http\Controllers\Api\StudentController::class, 'import'])->name('students.import');
+    Route::get('/students/{student}', [App\Http\Controllers\Api\StudentController::class, 'show'])->name('students.show');
+    Route::match(['put', 'patch'], '/students/{student}', [App\Http\Controllers\Api\StudentController::class, 'update'])->name('students.update');
+    Route::delete('/students/{student}', [App\Http\Controllers\Api\StudentController::class, 'destroy'])->name('students.destroy');
+
     // Subjects
     Route::get('/subjects', [App\Http\Controllers\Api\SubjectController::class, 'index'])->name('subjects.index');
     Route::get('/classes/{schoolClass}/subjects', [App\Http\Controllers\Api\SubjectController::class, 'byClass'])->name('subjects.byClass');

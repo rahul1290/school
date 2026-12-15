@@ -37,6 +37,13 @@
         <span class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-widest">Academics & Exams</span>
         <ul class="mt-3 space-y-1">
             <li>
+                <a href="{{ route('admin.students.index') }}"
+                   class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.students.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <span class="text-lg">🎓</span>
+                    <span>Student Management</span>
+                </a>
+            </li>
+            <li>
                 <a href="{{ route('admin.subjects.index') }}"
                    class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.subjects.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <span class="text-lg">📖</span>
