@@ -411,4 +411,73 @@ class AcademicExamWorkflowTest extends TestCase
         $this->getJson("/api/v1/results/student/{$stu1->id}/history")
             ->assertStatus(200);
     }
+
+    public function test_bulk_create_all_exam_types_at_once_for_class(): void
+    {
+        $admin = $this->createAdminUser();
+        $session = AcademicSession::current();
+        $class3 = SchoolClass::where('code', '3')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('admin.subjects.store'), [
+            'name' => 'Bulk Math',
+            'status' => 'Active',
+            'class_ids' => [$class3->id],
+        ])->assertRedirect(route('admin.subjects.index'));
+
+        $this->actingAs($admin)->post(route('admin.subjects.store'), [
+            'name' => 'Bulk Hindi',
+            'status' => 'Active',
+            'class_ids' => [$class3->id],
+        ])->assertRedirect(route('admin.subjects.index'));
+
+        $math = Subject::where('name', 'Bulk Math')->firstOrFail();
+        $hindi = Subject::where('name', 'Bulk Hindi')->firstOrFail();
+        $allTypes = ExamType::where('status', 'Active')->pluck('id')->all();
+
+        // Bulk create all exam types at once for Class 3
+        $this->actingAs($admin)->post(route('admin.exams.store'), [
+            'creation_mode' => 'bulk',
+            'academic_session_id' => $session->id,
+            'school_class_id' => $class3->id,
+            'exam_type_ids' => $allTypes,
+            'skip_existing' => '1',
+            'status' => 'Active',
+            'subjects' => [
+                ['subject_id' => $math->id, 'max_marks' => 100, 'pass_marks' => 33, 'is_grading_enabled' => 1],
+                ['subject_id' => $hindi->id, 'max_marks' => 100, 'pass_marks' => 33, 'is_grading_enabled' => 1],
+            ],
+        ])->assertRedirect();
+
+        $this->assertEquals(
+            count($allTypes),
+            Exam::where('academic_session_id', $session->id)->where('school_class_id', $class3->id)->count()
+        );
+
+        // Re-submitting with a new custom exam type + skip_existing=1 skips existing and creates only the new one
+        $custom = ExamType::create([
+            'name' => 'Practical Exam',
+            'code' => 'PRACTICAL',
+            'allow_multiple' => false,
+            'status' => 'Active',
+            'sort_order' => 99,
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.exams.store'), [
+            'creation_mode' => 'bulk',
+            'academic_session_id' => $session->id,
+            'school_class_id' => $class3->id,
+            'exam_type_ids' => array_merge($allTypes, [$custom->id]),
+            'skip_existing' => '1',
+            'status' => 'Active',
+            'subjects' => [
+                ['subject_id' => $math->id, 'max_marks' => 50, 'pass_marks' => 17, 'is_grading_enabled' => 1],
+            ],
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('exams', [
+            'academic_session_id' => $session->id,
+            'school_class_id' => $class3->id,
+            'exam_type_id' => $custom->id,
+        ]);
+    }
 }

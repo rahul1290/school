@@ -36,6 +36,7 @@ Route::middleware('auth:sanctum')->prefix('v1')->name('api.v1.')->group(function
     // Examinations
     Route::get('/exams', [App\Http\Controllers\Api\ExamController::class, 'index'])->name('exams.index');
     Route::post('/exams', [App\Http\Controllers\Api\ExamController::class, 'store'])->name('exams.store');
+    Route::post('/exams/bulk', [App\Http\Controllers\Api\ExamController::class, 'storeBulk'])->name('exams.storeBulk');
     Route::get('/exams/{exam}', [App\Http\Controllers\Api\ExamController::class, 'show'])->name('exams.show');
     Route::put('/exams/{exam}', [App\Http\Controllers\Api\ExamController::class, 'update'])->name('exams.update');
     Route::delete('/exams/{exam}', [App\Http\Controllers\Api\ExamController::class, 'destroy'])->name('exams.destroy');

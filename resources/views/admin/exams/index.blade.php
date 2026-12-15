@@ -9,10 +9,16 @@
             <h1 class="text-3xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight">Exam Management</h1>
             <p class="text-slate-500 text-sm mt-1">Configure session-wise and class-wise examinations, dates, and subject max marks</p>
         </div>
-        <a href="{{ route('admin.exams.create') }}"
-           class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:bg-indigo-700 transition-all">
-            <span>+ Create Examination</span>
-        </a>
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ route('admin.exams.create', ['mode' => 'bulk']) }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-indigo-200 text-indigo-700 text-sm font-semibold rounded-xl shadow-sm hover:bg-indigo-50 transition-all">
+                <span>+ Create All Exam Types for Class</span>
+            </a>
+            <a href="{{ route('admin.exams.create') }}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:bg-indigo-700 transition-all">
+                <span>+ Create Examination</span>
+            </a>
+        </div>
     </div>
 
     @include('admin.exams._tabs')

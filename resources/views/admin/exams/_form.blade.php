@@ -3,6 +3,8 @@
     $defaultSessionId = old('academic_session_id', $isEdit ? $exam->academic_session_id : optional($sessions->firstWhere('is_current', true) ?? $sessions->first())->id);
     $defaultClassId = old('school_class_id', $isEdit ? $exam->school_class_id : '');
     $defaultExamTypeId = old('exam_type_id', $isEdit ? $exam->exam_type_id : '');
+    $defaultCreationMode = $isEdit ? 'single' : old('creation_mode', request('mode') === 'bulk' ? 'bulk' : 'single');
+    $defaultExamTypeIds = old('exam_type_ids', $examTypes->pluck('id')->all());
 
     $existingMap = [];
     if (old('subjects')) {
@@ -25,6 +27,28 @@
 @endphp
 
 <div x-data="examConfigurator()" x-init="init()" class="space-y-8">
+    @if(! $isEdit)
+        <input type="hidden" name="creation_mode" :value="creationMode">
+        <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h3 class="text-sm font-bold text-slate-800">Creation Mode</h3>
+                <p class="text-xs text-slate-500">Create one exam or create all selected exam types (Quarterly, Half Yearly, Annual, etc.) at once for a class.</p>
+            </div>
+            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl shrink-0">
+                <button type="button" @click="creationMode = 'single'"
+                        :class="creationMode === 'single' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                        class="px-4 py-1.5 rounded-lg text-xs font-bold transition">
+                    Single Exam Type
+                </button>
+                <button type="button" @click="creationMode = 'bulk'"
+                        :class="creationMode === 'bulk' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                        class="px-4 py-1.5 rounded-lg text-xs font-bold transition">
+                    Multiple / All Exam Types
+                </button>
+            </div>
+        </div>
+    @endif
+
     <!-- Basic Details -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
@@ -50,9 +74,10 @@
             </select>
         </div>
 
-        <div>
+        <div x-show="creationMode === 'single'">
             <label class="block text-sm font-semibold text-slate-700 mb-1">Exam Type <span class="text-red-500">*</span></label>
-            <select name="exam_type_id" x-model="examTypeId" @change="onExamTypeChange()" required
+            <select name="exam_type_id" x-model="examTypeId" @change="onExamTypeChange()"
+                    :disabled="creationMode !== 'single'" :required="creationMode === 'single'"
                     class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 bg-white">
                 <option value="">Select Exam Type</option>
                 @foreach($examTypes as $type)
@@ -65,10 +90,45 @@
         </div>
     </div>
 
+    @if(! $isEdit)
+        <div x-show="creationMode === 'bulk'" class="border border-indigo-200 bg-indigo-50/40 rounded-2xl p-5 space-y-4" style="display:none;">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <label class="block text-sm font-bold text-slate-800">Select Exam Types to Create at Once <span class="text-red-500">*</span></label>
+                    <p class="text-xs text-slate-600">Each selected exam type will be created for the chosen session and class with the subject marks configuration below.</p>
+                </div>
+                <div class="flex gap-3 text-xs font-semibold">
+                    <button type="button" @click="toggleExamTypes(true)" class="text-indigo-600 hover:text-indigo-800">Select All</button>
+                    <button type="button" @click="toggleExamTypes(false)" class="text-slate-500 hover:text-slate-700">Clear All</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                @foreach($examTypes as $type)
+                    <label class="flex items-center gap-2.5 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-300 transition">
+                        <input type="checkbox" name="exam_type_ids[]" value="{{ $type->id }}"
+                               :disabled="creationMode !== 'bulk'"
+                               class="exam-type-checkbox h-4 w-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
+                               {{ in_array($type->id, $defaultExamTypeIds) ? 'checked' : '' }}>
+                        <span class="text-sm font-semibold text-slate-800">{{ $type->name }}</span>
+                    </label>
+                @endforeach
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input type="hidden" name="skip_existing" value="0" :disabled="creationMode !== 'bulk'">
+                <input type="checkbox" name="skip_existing" value="1" checked :disabled="creationMode !== 'bulk'"
+                       class="h-4 w-4 text-indigo-600 rounded border-slate-300">
+                <span>Skip exam types that are already configured for this session &amp; class</span>
+            </label>
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div class="md:col-span-2">
+        <div class="md:col-span-2" x-show="creationMode === 'single'">
             <label class="block text-sm font-semibold text-slate-700 mb-1">Examination Title</label>
-            <input type="text" name="name" x-model="examName" placeholder="Auto-filled from Exam Type or customize (e.g. Unit Test 1)"
+            <input type="text" name="name" x-model="examName" :disabled="creationMode !== 'single'"
+                   placeholder="Auto-filled from Exam Type or customize (e.g. Unit Test 1)"
                    class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500">
             <p class="text-xs text-slate-500 mt-1" x-show="allowMultipleHint" style="display:none;">
                 This exam type supports multiple instances per session &amp; class — give each instance a unique title.
@@ -188,6 +248,7 @@
         const classSubjectsUrlTemplate = @json(route('admin.academics.api.classSubjects', ['schoolClass' => '__CLASS_ID__']));
 
         return {
+            creationMode: @json($defaultCreationMode),
             classId: @json((string) $defaultClassId),
             examTypeId: @json((string) $defaultExamTypeId),
             examName: @json(old('name', $isEdit ? $exam->name : '')),
@@ -256,6 +317,10 @@
 
             toggleAll(state) {
                 this.subjects.forEach(s => { s.selected = state; });
+            },
+
+            toggleExamTypes(state) {
+                document.querySelectorAll('.exam-type-checkbox').forEach(cb => { cb.checked = state; });
             }
         };
     }

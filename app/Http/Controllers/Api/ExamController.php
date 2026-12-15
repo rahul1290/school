@@ -57,6 +57,31 @@ class ExamController extends Controller
         return response()->json(['data' => $exam], 201);
     }
 
+    public function storeBulk(Request $request)
+    {
+        $validated = $request->validate([
+            'academic_session_id' => 'required|exists:academic_sessions,id',
+            'school_class_id' => 'required|exists:school_classes,id',
+            'exam_type_ids' => 'required|array|min:1',
+            'exam_type_ids.*' => 'integer|exists:exam_types,id',
+            'skip_existing' => 'nullable|boolean',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'description' => 'nullable|string|max:2000',
+            'status' => 'sometimes|in:Active,Inactive',
+            'subjects' => 'required|array|min:1',
+            'subjects.*.subject_id' => 'required|integer|exists:subjects,id',
+            'subjects.*.exam_date' => 'nullable|date',
+            'subjects.*.max_marks' => 'required|numeric|min:1|max:1000',
+            'subjects.*.pass_marks' => 'nullable|numeric|min:0|max:1000',
+            'subjects.*.is_grading_enabled' => 'nullable|boolean',
+        ]);
+
+        $result = $this->examService->createForMultipleExamTypes($validated);
+
+        return response()->json(['data' => $result], 201);
+    }
+
     public function show(Exam $exam)
     {
         return response()->json([

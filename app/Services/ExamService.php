@@ -54,6 +54,88 @@ class ExamService
     }
 
     /**
+     * Create examinations for multiple exam types at once for a single session and class.
+     */
+    public function createForMultipleExamTypes(array $data): array
+    {
+        $sessionId = (int) $data['academic_session_id'];
+        $classId = (int) $data['school_class_id'];
+        $examTypeIds = array_values(array_unique(array_map('intval', $data['exam_type_ids'] ?? [])));
+        $skipExisting = ! empty($data['skip_existing']);
+
+        if (empty($examTypeIds)) {
+            throw ValidationException::withMessages([
+                'exam_type_ids' => 'Please select at least one exam type.',
+            ]);
+        }
+
+        $examTypes = ExamType::whereIn('id', $examTypeIds)->orderBy('sort_order')->orderBy('name')->get();
+        if ($examTypes->count() !== count($examTypeIds)) {
+            throw ValidationException::withMessages([
+                'exam_type_ids' => 'One or more selected exam types are invalid.',
+            ]);
+        }
+
+        $subjectsPayload = $this->validateSubjectsPayload($classId, $data['subjects'] ?? []);
+
+        return DB::transaction(function () use ($data, $sessionId, $classId, $examTypes, $subjectsPayload, $skipExisting) {
+            $created = [];
+            $skipped = [];
+
+            foreach ($examTypes as $examType) {
+                $name = $examType->name;
+
+                $existsQuery = Exam::where('academic_session_id', $sessionId)
+                    ->where('school_class_id', $classId)
+                    ->where('exam_type_id', $examType->id);
+
+                if ($examType->allow_multiple) {
+                    $existsQuery->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($name)]);
+                }
+
+                if ($existsQuery->exists()) {
+                    if ($skipExisting) {
+                        $skipped[] = $examType->name;
+                        continue;
+                    }
+
+                    throw ValidationException::withMessages([
+                        'exam_type_ids' => "An examination of type '{$examType->name}' already exists for the selected academic session and class.",
+                    ]);
+                }
+
+                $exam = Exam::create([
+                    'academic_session_id' => $sessionId,
+                    'school_class_id' => $classId,
+                    'exam_type_id' => $examType->id,
+                    'name' => $name,
+                    'start_date' => ! empty($data['start_date']) ? $data['start_date'] : null,
+                    'end_date' => ! empty($data['end_date']) ? $data['end_date'] : null,
+                    'description' => $data['description'] ?? null,
+                    'status' => $data['status'] ?? 'Active',
+                ]);
+
+                foreach ($subjectsPayload as $row) {
+                    $exam->examSubjects()->create($row);
+                }
+
+                $created[] = $exam->load(['academicSession', 'schoolClass', 'examType', 'examSubjects.subject']);
+            }
+
+            if (empty($created) && ! empty($skipped)) {
+                throw ValidationException::withMessages([
+                    'exam_type_ids' => 'All selected exam types (' . implode(', ', $skipped) . ') already exist for this session and class.',
+                ]);
+            }
+
+            return [
+                'created' => $created,
+                'skipped' => $skipped,
+            ];
+        });
+    }
+
+    /**
      * Update an examination and synchronize its subject configurations safely.
      */
     public function update(Exam $exam, array $data): Exam
