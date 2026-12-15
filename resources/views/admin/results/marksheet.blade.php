@@ -349,7 +349,7 @@
                         </div>
                         <div class="field-group" style="flex: 1.25;">
                             <span class="field-label">( In words )</span>
-                            <span class="field-line">{{ $admission->dob_words }}</span>
+                            <span class="field-line">{{ $admission->dob_in_words }}</span>
                         </div>
                     </div>
 

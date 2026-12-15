@@ -479,5 +479,20 @@ class AcademicExamWorkflowTest extends TestCase
             'school_class_id' => $class3->id,
             'exam_type_id' => $custom->id,
         ]);
+
+        // Verify marksheet computes accurate DOB in words directly from dob even if dob_words in DB was off by a day
+        $stuDob = $this->createApprovedStudent('Dob Words Check', '3', 'ADM-DOB');
+        $stuDob->update([
+            'dob' => '2023-09-05',
+            'dob_words' => 'Fourth of September Two Thousand Twenty Three',
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.results.sessionMarksheet', [
+            'admission' => $stuDob->id,
+            'academicSession' => $session->id,
+        ]))->assertStatus(200)
+          ->assertSee('05-09-2023')
+          ->assertSee('Fifth of September Two Thousand Twenty Three')
+          ->assertDontSee('Fourth of September');
     }
 }
