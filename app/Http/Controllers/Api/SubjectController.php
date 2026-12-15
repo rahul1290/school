@@ -10,8 +10,11 @@ use Illuminate\Http\Request;
 
 class SubjectController extends Controller
 {
-    public function __construct(protected SubjectService $subjectService)
+    protected SubjectService $subjectService;
+
+    public function __construct(SubjectService $subjectService)
     {
+        $this->subjectService = $subjectService;
     }
 
     public function index(Request $request)

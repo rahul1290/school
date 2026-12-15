@@ -38,13 +38,9 @@ class AcademicExamSeeder extends Seeder
             ['name' => 'UKG', 'code' => 'UKG', 'sort_order' => 3],
         ];
 
+        $suffixMap = [1 => 'st', 2 => 'nd', 3 => 'rd'];
         for ($i = 1; $i <= 12; $i++) {
-            $suffix = match ($i) {
-                1 => 'st',
-                2 => 'nd',
-                3 => 'rd',
-                default => 'th',
-            };
+            $suffix = $suffixMap[$i] ?? 'th';
             $classes[] = [
                 'name' => "Class {$i} ({$i}{$suffix})",
                 'code' => (string) $i,

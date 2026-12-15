@@ -14,8 +14,11 @@ use Illuminate\Validation\Rule;
 
 class AcademicSessionController extends Controller
 {
-    public function __construct(protected EnrollmentService $enrollmentService)
+    protected EnrollmentService $enrollmentService;
+
+    public function __construct(EnrollmentService $enrollmentService)
     {
+        $this->enrollmentService = $enrollmentService;
     }
 
     public function index(Request $request)

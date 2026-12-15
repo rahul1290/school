@@ -12,8 +12,11 @@ use Illuminate\Http\Request;
 
 class ExamController extends Controller
 {
-    public function __construct(protected ExamService $examService)
+    protected ExamService $examService;
+
+    public function __construct(ExamService $examService)
     {
+        $this->examService = $examService;
     }
 
     public function index(Request $request)

@@ -194,7 +194,7 @@ class ResultService
                     }
                     $code = strtoupper((string) ($ex->examType->code ?? ''));
                     $name = strtolower((string) ($ex->examType->name ?? $ex->name));
-                    return $code === $slot['code'] || str_contains($name, $slot['keyword']);
+                    return $code === $slot['code'] || strpos($name, $slot['keyword']) !== false;
                 });
 
                 if ($matched) {
@@ -354,12 +354,15 @@ class ResultService
     protected function shortenExamLabel(Exam $exam): string
     {
         $name = trim($exam->name);
-        return match (strtolower($name)) {
+        $map = [
             'quarterly examination' => 'Quarterly',
-            'half-yearly examination', 'half yearly examination' => 'Half Yearly',
+            'half-yearly examination' => 'Half Yearly',
+            'half yearly examination' => 'Half Yearly',
             'annual examination' => 'Annual',
-            default => $name,
-        };
+        ];
+
+        $key = strtolower($name);
+        return $map[$key] ?? $name;
     }
 
     /**

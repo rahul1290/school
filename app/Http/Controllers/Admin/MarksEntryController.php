@@ -13,8 +13,11 @@ use Illuminate\Validation\ValidationException;
 
 class MarksEntryController extends Controller
 {
-    public function __construct(protected MarksEntryService $marksEntryService)
+    protected MarksEntryService $marksEntryService;
+
+    public function __construct(MarksEntryService $marksEntryService)
     {
+        $this->marksEntryService = $marksEntryService;
     }
 
     public function index(Request $request)

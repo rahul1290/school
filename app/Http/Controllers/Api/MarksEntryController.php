@@ -12,8 +12,11 @@ use Illuminate\Http\Request;
 
 class MarksEntryController extends Controller
 {
-    public function __construct(protected MarksEntryService $marksEntryService)
+    protected MarksEntryService $marksEntryService;
+
+    public function __construct(MarksEntryService $marksEntryService)
     {
+        $this->marksEntryService = $marksEntryService;
     }
 
     public function show(Request $request)

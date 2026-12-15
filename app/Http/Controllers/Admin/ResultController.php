@@ -13,8 +13,11 @@ use Illuminate\Http\Request;
 
 class ResultController extends Controller
 {
-    public function __construct(protected ResultService $resultService)
+    protected ResultService $resultService;
+
+    public function __construct(ResultService $resultService)
     {
+        $this->resultService = $resultService;
     }
 
     public function index(Request $request)
