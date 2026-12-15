@@ -53,6 +53,43 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     // Settings routes
     Route::get('/settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
     Route::put('/settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+
+    // Subject Management
+    Route::resource('subjects', App\Http\Controllers\Admin\SubjectController::class);
+
+    // Exam Types & Academic Sessions / Enrollments
+    Route::resource('exam-types', App\Http\Controllers\Admin\ExamTypeController::class)->except(['create', 'show', 'edit']);
+    Route::get('/sessions', [App\Http\Controllers\Admin\AcademicSessionController::class, 'index'])->name('sessions.index');
+    Route::post('/sessions', [App\Http\Controllers\Admin\AcademicSessionController::class, 'store'])->name('sessions.store');
+    Route::put('/sessions/{academicSession}', [App\Http\Controllers\Admin\AcademicSessionController::class, 'update'])->name('sessions.update');
+    Route::post('/sessions/{academicSession}/current', [App\Http\Controllers\Admin\AcademicSessionController::class, 'setCurrent'])->name('sessions.setCurrent');
+    Route::post('/sessions/{academicSession}/sync', [App\Http\Controllers\Admin\AcademicSessionController::class, 'syncEnrollments'])->name('sessions.sync');
+    Route::post('/enrollments', [App\Http\Controllers\Admin\AcademicSessionController::class, 'enrollStudent'])->name('enrollments.store');
+    Route::put('/enrollments/{enrollment}', [App\Http\Controllers\Admin\AcademicSessionController::class, 'updateEnrollment'])->name('enrollments.update');
+
+    // Exam Management
+    Route::resource('exams', App\Http\Controllers\Admin\ExamController::class);
+
+    // Student Marks Entry
+    Route::get('/marks-entry', [App\Http\Controllers\Admin\MarksEntryController::class, 'index'])->name('marks.index');
+    Route::post('/marks-entry', [App\Http\Controllers\Admin\MarksEntryController::class, 'save'])->name('marks.save');
+    Route::post('/marks-entry/reopen', [App\Http\Controllers\Admin\MarksEntryController::class, 'reopen'])->name('marks.reopen');
+
+    // Results & Reports + Grading Rules
+    Route::get('/results', [App\Http\Controllers\Admin\ResultController::class, 'index'])->name('results.index');
+    Route::get('/results/subject-wise', [App\Http\Controllers\Admin\ResultController::class, 'subjectWise'])->name('results.subjectWise');
+    Route::get('/results/student-history', [App\Http\Controllers\Admin\ResultController::class, 'studentHistory'])->name('results.studentHistory');
+    Route::get('/results/marksheet/{admission}/{exam}', [App\Http\Controllers\Admin\ResultController::class, 'marksheet'])->name('results.marksheet');
+    Route::get('/results/session-marksheet/{admission}/{academicSession}', [App\Http\Controllers\Admin\ResultController::class, 'sessionMarksheet'])->name('results.sessionMarksheet');
+    Route::resource('grading-rules', App\Http\Controllers\Admin\GradingRuleController::class)->except(['create', 'show', 'edit']);
+
+    // Internal Admin AJAX APIs for dependent dropdowns
+    Route::prefix('academics/api')->name('academics.api.')->group(function () {
+        Route::get('/classes/{schoolClass}/subjects', [App\Http\Controllers\Admin\AcademicsApiController::class, 'classSubjects'])->name('classSubjects');
+        Route::get('/exams', [App\Http\Controllers\Admin\AcademicsApiController::class, 'exams'])->name('exams');
+        Route::get('/exams/{exam}/subjects', [App\Http\Controllers\Admin\AcademicsApiController::class, 'examSubjects'])->name('examSubjects');
+        Route::get('/marks-sheet', [App\Http\Controllers\Admin\AcademicsApiController::class, 'marksSheet'])->name('marksSheet');
+    });
 });
 
 // Contact Form Route

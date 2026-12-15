@@ -34,6 +34,40 @@
     </div>
 
     <div>
+        <span class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-widest">Academics & Exams</span>
+        <ul class="mt-3 space-y-1">
+            <li>
+                <a href="{{ route('admin.subjects.index') }}"
+                   class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.subjects.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <span class="text-lg">📖</span>
+                    <span>Subject Management</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.exams.index') }}"
+                   class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.exams.*') || request()->routeIs('admin.exam-types.*') || request()->routeIs('admin.sessions.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <span class="text-lg">📝</span>
+                    <span>Exam Management</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.marks.index') }}"
+                   class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.marks.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <span class="text-lg">✍️</span>
+                    <span>Marks Entry</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.results.index') }}"
+                   class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.results.*') || request()->routeIs('admin.grading-rules.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <span class="text-lg">📊</span>
+                    <span>Results & Reports</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div>
         <span class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-widest">Shortcuts</span>
         <ul class="mt-3 space-y-1">
             <li>
