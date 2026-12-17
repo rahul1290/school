@@ -24,6 +24,14 @@
             <span class="text-[10px] tracking-wide uppercase">Admission</span>
         </a>
 
+        <!-- Results -->
+        <a href="{{ route('public.results.index') }}" class="flex flex-col items-center justify-center w-full h-full transition-colors group {{ request()->routeIs('public.results.*') ? 'text-white font-bold' : 'text-orange-100 hover:text-white' }}">
+            <svg class="w-6 h-6 mb-1 group-hover:-translate-y-1 transition-transform {{ request()->routeIs('public.results.*') ? 'scale-110' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span class="text-[10px] tracking-wide uppercase">Results</span>
+        </a>
+
         <!-- Contact -->
         <a href="{{ url('/contact') }}" class="flex flex-col items-center justify-center w-full h-full transition-colors group {{ request()->is('contact') ? 'text-white font-bold' : 'text-orange-100 hover:text-white' }}">
             <svg class="w-6 h-6 mb-1 group-hover:-translate-y-1 transition-transform {{ request()->is('contact') ? 'scale-110' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

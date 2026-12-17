@@ -30,6 +30,10 @@ Route::get('/admission', function () {
 
 Route::post('/admission', [AdmissionController::class, 'store'])->name('admissions.store');
 
+Route::get('/results', [App\Http\Controllers\PublicResultController::class, 'index'])->name('public.results.index');
+Route::get('/results/marksheet/{admission}/{exam}', [App\Http\Controllers\PublicResultController::class, 'marksheet'])->name('public.results.marksheet');
+Route::get('/results/marksheet/{admission}/{exam}/download', [App\Http\Controllers\PublicResultController::class, 'downloadStudent'])->name('public.results.studentDownload');
+
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

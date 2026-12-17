@@ -6,6 +6,7 @@
     $columns = $marksheet['columns'];
     $subjectRows = $marksheet['subjectRows'];
     $columnTotals = $marksheet['columnTotals'];
+    $isPublic = ! empty($isPublic);
 
     $sessionLabel = str_replace('-', ' - ', $session->name ?? '');
     $classCode = $schoolClass ? $schoolClass->code : $admission->class;
@@ -238,7 +239,9 @@
     <div class="print-hidden bg-slate-900 text-white px-6 py-3 shadow-md">
         <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-4 text-sm">
-                <a href="{{ route('admin.results.index', ['academic_session_id' => $session->id, 'school_class_id' => optional($schoolClass)->id, 'exam_id' => optional($selectedExam)->id, 'scope' => $publishedOnly ? 'published' : 'all']) }}"
+                <a href="{{ $isPublic
+                    ? route('public.results.index', ['academic_session_id' => $session->id, 'school_class_id' => optional($schoolClass)->id, 'exam_id' => optional($selectedExam)->id])
+                    : route('admin.results.index', ['academic_session_id' => $session->id, 'school_class_id' => optional($schoolClass)->id, 'exam_id' => optional($selectedExam)->id, 'scope' => $publishedOnly ? 'published' : 'all']) }}"
                    class="text-slate-300 hover:text-white font-semibold">
                     &larr; Back to Results
                 </a>
@@ -248,25 +251,31 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 @if($selectedExam)
-                    <a href="{{ route('admin.results.marksheet', ['admission' => $admission->id, 'exam' => $selectedExam->id, 'mode' => 'consolidated', 'scope' => $publishedOnly ? 'published' : 'all']) }}"
+                    <a href="{{ $isPublic
+                        ? route('public.results.marksheet', ['admission' => $admission->id, 'exam' => $selectedExam->id, 'mode' => 'consolidated'])
+                        : route('admin.results.marksheet', ['admission' => $admission->id, 'exam' => $selectedExam->id, 'mode' => 'consolidated', 'scope' => $publishedOnly ? 'published' : 'all']) }}"
                        class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ $mode !== 'single' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
                         Full Session (Quarterly / Half Yearly / Annual)
                     </a>
-                    <a href="{{ route('admin.results.marksheet', ['admission' => $admission->id, 'exam' => $selectedExam->id, 'mode' => 'single', 'scope' => $publishedOnly ? 'published' : 'all']) }}"
+                    <a href="{{ $isPublic
+                        ? route('public.results.marksheet', ['admission' => $admission->id, 'exam' => $selectedExam->id, 'mode' => 'single'])
+                        : route('admin.results.marksheet', ['admission' => $admission->id, 'exam' => $selectedExam->id, 'mode' => 'single', 'scope' => $publishedOnly ? 'published' : 'all']) }}"
                        class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ $mode === 'single' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700' }}">
                         {{ $selectedExam->name }} Only
                     </a>
                 @endif
 
-                @php
-                    $toggleScopeUrl = $selectedExam
-                        ? route('admin.results.marksheet', ['admission' => $admission->id, 'exam' => $selectedExam->id, 'mode' => $mode, 'scope' => $publishedOnly ? 'all' : 'published'])
-                        : route('admin.results.sessionMarksheet', ['admission' => $admission->id, 'academicSession' => $session->id, 'scope' => $publishedOnly ? 'all' : 'published']);
-                @endphp
-                <a href="{{ $toggleScopeUrl }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700">
-                    {{ $publishedOnly ? 'Showing Published Only (Include Drafts)' : 'Including Drafts (Show Published Only)' }}
-                </a>
+                @if(! $isPublic)
+                    @php
+                        $toggleScopeUrl = $selectedExam
+                            ? route('admin.results.marksheet', ['admission' => $admission->id, 'exam' => $selectedExam->id, 'mode' => $mode, 'scope' => $publishedOnly ? 'all' : 'published'])
+                            : route('admin.results.sessionMarksheet', ['admission' => $admission->id, 'academicSession' => $session->id, 'scope' => $publishedOnly ? 'all' : 'published']);
+                    @endphp
+                    <a href="{{ $toggleScopeUrl }}"
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700">
+                        {{ $publishedOnly ? 'Showing Published Only (Include Drafts)' : 'Including Drafts (Show Published Only)' }}
+                    </a>
+                @endif
 
                 <button type="button" onclick="window.print()"
                         class="ml-2 px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs shadow cursor-pointer">

@@ -82,7 +82,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="antialiased min-h-screen flex flex-col relative pt-0 pb-16 md:pb-20 bg-slate-50 selection:bg-indigo-500 selection:text-white">
+<body class="antialiased min-h-screen flex flex-col relative pt-0 pb-16 md:pb-20 bg-slate-50 selection:bg-indigo-500 selection:text-white print:pb-0 print:bg-white">
     
     <!-- Global Background Watermark -->
     <div class="fixed inset-0 z-0 flex items-center justify-center pointer-events-none opacity-[0.03] print:hidden">
@@ -90,7 +90,7 @@
     </div>
 
     <!-- Mobile Header (Bottom) with Hamburger Menu -->
-    <header x-data="{ open: false }" class="block md:hidden fixed bottom-0 left-0 w-full z-50 bg-gradient-to-r from-orange-500 to-red-500 border-t border-orange-600 shadow-lg pb-safe">
+    <header x-data="{ open: false }" class="block md:hidden fixed bottom-0 left-0 w-full z-50 bg-gradient-to-r from-orange-500 to-red-500 border-t border-orange-600 shadow-lg pb-safe print:hidden">
         <div class="px-4 h-16 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-10 w-auto object-contain bg-white rounded-full p-1 shadow-sm">
@@ -139,12 +139,13 @@
             </div>
 
             <a href="{{ url('/admission') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->is('admission') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Admission</a>
+            <a href="{{ route('public.results.index') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->routeIs('public.results.*') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Results</a>
             <a href="{{ url('/contact') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->is('contact') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Contact</a>
         </div>
     </header>
 
     <!-- Header / Bottom Nav with Glassmorphism -->
-    <header class="hidden md:block fixed bottom-0 left-0 w-full z-50 bg-gradient-to-r from-orange-500 to-red-500 border-t border-orange-600 shadow-xl transition-all duration-300">
+    <header class="hidden md:block fixed bottom-0 left-0 w-full z-50 bg-gradient-to-r from-orange-500 to-red-500 border-t border-orange-600 shadow-xl transition-all duration-300 print:hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-12 w-auto object-contain bg-white rounded-full p-1 shadow-md">
@@ -173,6 +174,7 @@
                 </div>
 
                 <a href="{{ url('/admission') }}" class="pb-1 border-b-2 transition-all {{ request()->is('admission') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-bold' }}">Admission</a>
+                <a href="{{ route('public.results.index') }}" class="pb-1 border-b-2 transition-all {{ request()->routeIs('public.results.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Results</a>
                 <a href="{{ url('/contact') }}" class="pb-1 border-b-2 transition-all {{ request()->is('contact') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Contact</a>
             </nav>
         </div>
@@ -184,7 +186,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-slate-900 text-slate-300 pt-20 pb-24 lg:pb-12 border-t border-slate-800">
+    <footer class="bg-slate-900 text-slate-300 pt-20 pb-24 lg:pb-12 border-t border-slate-800 print:hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center">
                 <h2 class="text-3xl font-bold mb-4 text-white font-['Outfit']">Gyanoday Vidya Niketan <br/>Deorbija</h2>
