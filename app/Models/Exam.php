@@ -45,6 +45,26 @@ class Exam extends Model
         return $this->hasMany(ExamSubject::class)->orderBy('exam_date')->orderBy('id');
     }
 
+    /**
+     * Return exam subjects sorted by the class's configured subject sort_order,
+     * falling back to subject name and exam_subject id.
+     */
+    public function orderedExamSubjects()
+    {
+        $orderMap = ClassSubject::where('school_class_id', $this->school_class_id)
+            ->pluck('sort_order', 'subject_id');
+
+        return $this->examSubjects()
+            ->with('subject')
+            ->get()
+            ->sortBy(function (ExamSubject $es) use ($orderMap) {
+                $order = $orderMap->has($es->subject_id) ? (int) $orderMap->get($es->subject_id) : 999999;
+                $name = strtolower((string) ($es->subject ? $es->subject->name : ''));
+                return sprintf('%06d_%s_%06d', $order, $name, $es->id);
+            })
+            ->values();
+    }
+
     public function subjects()
     {
         return $this->belongsToMany(Subject::class, 'exam_subjects', 'exam_id', 'subject_id')

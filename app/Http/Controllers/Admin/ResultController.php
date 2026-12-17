@@ -108,7 +108,7 @@ class ResultController extends Controller
         }
 
         $selectedExam = $selectedExamId ? $exams->firstWhere('id', $selectedExamId) : null;
-        $examSubjects = $selectedExam ? $selectedExam->examSubjects()->with('subject')->get() : collect();
+        $examSubjects = $selectedExam ? $selectedExam->orderedExamSubjects() : collect();
 
         $query = StudentMark::with(['admission', 'enrollment', 'subject', 'exam.examType', 'academicSession', 'schoolClass'])
             ->when($selectedSessionId, fn ($q) => $q->where('academic_session_id', $selectedSessionId))

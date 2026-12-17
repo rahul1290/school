@@ -139,4 +139,24 @@ class SubjectController extends Controller
         return redirect()->route('admin.subjects.index')
             ->with('success', 'Subject deleted successfully.');
     }
+
+    public function reorder(Request $request)
+    {
+        $validated = $request->validate([
+            'school_class_id' => 'required|integer|exists:school_classes,id',
+            'orders' => 'required|array|min:1',
+            'orders.*' => 'required|integer|min:0',
+        ]);
+
+        $schoolClass = SchoolClass::findOrFail((int) $validated['school_class_id']);
+        $this->subjectService->reorderForClass($schoolClass, $validated['orders']);
+
+        $redirectParams = ['view' => 'class_wise'];
+        if ($request->filled('filter_class_id')) {
+            $redirectParams['class_id'] = (int) $request->input('filter_class_id');
+        }
+
+        return redirect()->route('admin.subjects.index', $redirectParams)
+            ->with('success', "Subject order updated for {$schoolClass->name}.");
+    }
 }

@@ -139,7 +139,19 @@
             </div>
 
             <a href="{{ url('/admission') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->is('admission') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Admission</a>
-            <a href="{{ route('public.results.index') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->routeIs('public.results.*') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Results</a>
+            <!-- Results subpages rendered inline as an accordion -->
+            <div x-data="{ resultsOpen: {{ request()->routeIs('public.results.*') || request()->routeIs('public.toppers.*') ? 'true' : 'false' }} }" class="space-y-1">
+                <div class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl hover:bg-slate-50 text-slate-700">
+                    <a href="{{ route('public.results.index') }}" class="text-base font-semibold flex-grow">Results</a>
+                    <button @click="resultsOpen = !resultsOpen" type="button" class="p-1 focus:outline-none cursor-pointer">
+                        <svg class="w-4 h-4 transition-transform duration-200" :class="resultsOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+                    </button>
+                </div>
+                <div x-show="resultsOpen" x-transition class="pl-4 space-y-1 border-l-2 border-orange-100 ml-4 mt-0.5" style="display: none;">
+                    <a href="{{ route('public.results.index') }}" class="block px-4 py-2 rounded-lg text-sm {{ request()->routeIs('public.results.*') ? 'text-orange-600 font-bold bg-orange-50/50' : 'text-slate-600 hover:bg-slate-50 font-semibold' }}">Exam Results</a>
+                    <a href="{{ route('public.toppers.index') }}" class="block px-4 py-2 rounded-lg text-sm {{ request()->routeIs('public.toppers.*') ? 'text-orange-600 font-bold bg-orange-50/50' : 'text-slate-600 hover:bg-slate-50 font-semibold' }}">Our Toppers</a>
+                </div>
+            </div>
             <a href="{{ url('/contact') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->is('contact') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Contact</a>
         </div>
     </header>
@@ -174,7 +186,18 @@
                 </div>
 
                 <a href="{{ url('/admission') }}" class="pb-1 border-b-2 transition-all {{ request()->is('admission') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-bold' }}">Admission</a>
-                <a href="{{ route('public.results.index') }}" class="pb-1 border-b-2 transition-all {{ request()->routeIs('public.results.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Results</a>
+                <!-- Results Dropdown Menu -->
+                <div class="relative group py-2">
+                    <a href="{{ route('public.results.index') }}" class="pb-1 border-b-2 transition-all flex items-center gap-1 cursor-pointer {{ request()->routeIs('public.results.*') || request()->routeIs('public.toppers.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">
+                        <span>Results</span>
+                        <svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+                    </a>
+                    <!-- Dropdown Items (Opening Upward) -->
+                    <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-48 rounded-2xl bg-white/95 backdrop-blur-md shadow-2xl py-2.5 border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 transform translate-y-2 group-hover:translate-y-0">
+                        <a href="{{ route('public.results.index') }}" class="block px-5 py-2.5 text-sm {{ request()->routeIs('public.results.*') ? 'text-orange-600 bg-orange-50 font-bold' : 'text-slate-700 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:text-white transition-colors font-semibold' }}">Exam Results</a>
+                        <a href="{{ route('public.toppers.index') }}" class="block px-5 py-2.5 text-sm {{ request()->routeIs('public.toppers.*') ? 'text-orange-600 bg-orange-50 font-bold' : 'text-slate-700 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:text-white transition-colors font-semibold' }}">Our Toppers</a>
+                    </div>
+                </div>
                 <a href="{{ url('/contact') }}" class="pb-1 border-b-2 transition-all {{ request()->is('contact') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Contact</a>
             </nav>
         </div>

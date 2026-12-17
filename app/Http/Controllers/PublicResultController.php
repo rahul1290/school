@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AcademicSession;
 use App\Models\Admission;
 use App\Models\Exam;
+use App\Models\ExamType;
 use App\Models\SchoolClass;
 use App\Models\StudentMark;
 use App\Services\ResultService;
@@ -25,6 +26,124 @@ class PublicResultController extends Controller
     public function index(Request $request)
     {
         return view('results', $this->resolveResultData($request));
+    }
+
+    /**
+     * Public "Our Toppers" page displaying 1st & 2nd rankers across all active classes.
+     */
+    public function toppers(Request $request)
+    {
+        $sessions = AcademicSession::orderByDesc('is_current')
+            ->orderByDesc('start_date')
+            ->orderByDesc('id')
+            ->get();
+
+        $classes = SchoolClass::where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        $examTypes = ExamType::where('status', 'Active')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        $currentSession = AcademicSession::current() ?: $sessions->first();
+        $selectedSessionId = $request->filled('academic_session_id')
+            ? (int) $request->input('academic_session_id')
+            : ($currentSession ? $currentSession->id : null);
+
+        $selectedExamTypeId = $request->filled('exam_type_id')
+            ? (int) $request->input('exam_type_id')
+            : null;
+
+        $selectedSession = $selectedSessionId ? $sessions->firstWhere('id', $selectedSessionId) : null;
+        $selectedExamType = $selectedExamTypeId ? $examTypes->firstWhere('id', $selectedExamTypeId) : null;
+
+        $classToppers = collect();
+
+        if ($selectedSession) {
+            foreach ($classes as $cls) {
+                $examsQuery = Exam::with('examType')
+                    ->withCount(['marks as published_marks_count' => function ($q) {
+                        $q->where('status', 'Published');
+                    }])
+                    ->where('academic_session_id', $selectedSession->id)
+                    ->where('school_class_id', $cls->id)
+                    ->where('status', 'Active');
+
+                if ($selectedExamTypeId) {
+                    $examsQuery->where('exam_type_id', $selectedExamTypeId);
+                }
+
+                $publishedExams = $examsQuery->get()
+                    ->filter(function (Exam $ex) {
+                        return (int) $ex->published_marks_count > 0;
+                    })
+                    ->sortBy(function (Exam $ex) {
+                        return sprintf(
+                            '%04d_%s_%06d',
+                            $ex->examType ? $ex->examType->sort_order : 99,
+                            $ex->start_date ? $ex->start_date->format('Ymd') : '99999999',
+                            $ex->id
+                        );
+                    })
+                    ->values();
+
+                $exam = $publishedExams->last();
+                $first = null;
+                $second = null;
+                $third = null;
+
+                if ($exam) {
+                    $report = $this->resultService->getClassExamResults(
+                        $selectedSession,
+                        $cls,
+                        $exam,
+                        true,
+                        null
+                    );
+
+                    $passToppers = $report['results']
+                        ->filter(function ($item) {
+                            return $item['evaluated_subjects'] > 0 && $item['result_status'] === 'Pass';
+                        })
+                        ->sort(function ($a, $b) {
+                            $pctCmp = $b['percentage'] <=> $a['percentage'];
+                            if ($pctCmp !== 0) {
+                                return $pctCmp;
+                            }
+                            $totCmp = $b['total_obtained_marks'] <=> $a['total_obtained_marks'];
+                            if ($totCmp !== 0) {
+                                return $totCmp;
+                            }
+                            return ($a['rank'] ?? 999) <=> ($b['rank'] ?? 999);
+                        })
+                        ->values();
+
+                    $first = $passToppers->get(0);
+                    $second = $passToppers->get(1);
+                    $third = $passToppers->get(2);
+                }
+
+                $classToppers->push([
+                    'schoolClass' => $cls,
+                    'exam' => $exam,
+                    'first' => $first,
+                    'second' => $second,
+                    'third' => $third ?? null,
+                ]);
+            }
+        }
+
+        return view('toppers', compact(
+            'sessions',
+            'examTypes',
+            'selectedSessionId',
+            'selectedExamTypeId',
+            'selectedSession',
+            'selectedExamType',
+            'classToppers'
+        ));
     }
 
     /**

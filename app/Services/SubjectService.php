@@ -121,10 +121,61 @@ class SubjectService
         }
     }
 
+    /**
+     * Save custom display sort order for subjects assigned to a specific class.
+     *
+     * @param array<int|string, int|string> $subjectOrders Map of subject_id => desired sort_order
+     */
+    public function reorderForClass(SchoolClass $schoolClass, array $subjectOrders): void
+    {
+        if (empty($subjectOrders)) {
+            return;
+        }
+
+        // Sort entries by requested order value ascending, tie-breaking by subject_id
+        $items = [];
+        foreach ($subjectOrders as $subjectId => $orderVal) {
+            $items[] = [
+                'subject_id' => (int) $subjectId,
+                'order' => (int) $orderVal,
+            ];
+        }
+
+        usort($items, function ($a, $b) {
+            if ($a['order'] !== $b['order']) {
+                return $a['order'] <=> $b['order'];
+            }
+            return $a['subject_id'] <=> $b['subject_id'];
+        });
+
+        DB::transaction(function () use ($schoolClass, $items) {
+            $position = 1;
+            foreach ($items as $item) {
+                $updated = ClassSubject::where('school_class_id', $schoolClass->id)
+                    ->where('subject_id', $item['subject_id'])
+                    ->update(['sort_order' => $position]);
+
+                if ($updated > 0) {
+                    $position++;
+                }
+            }
+        });
+    }
+
     protected function syncClasses(Subject $subject, array $classIds, string $status): void
     {
+        $existingOrders = ClassSubject::where('subject_id', $subject->id)
+            ->pluck('sort_order', 'school_class_id');
+
         $syncPayload = [];
-        foreach ($classIds as $order => $classId) {
+        foreach ($classIds as $classId) {
+            if ($existingOrders->has($classId)) {
+                $order = (int) $existingOrders->get($classId);
+            } else {
+                $maxOrder = (int) (ClassSubject::where('school_class_id', $classId)->max('sort_order') ?? 0);
+                $order = $maxOrder + 1;
+            }
+
             $syncPayload[$classId] = [
                 'status' => $status,
                 'sort_order' => $order,

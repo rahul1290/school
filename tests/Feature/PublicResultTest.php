@@ -12,6 +12,8 @@ use App\Models\SchoolClass;
 use App\Models\StudentEnrollment;
 use App\Models\StudentMark;
 use App\Models\Subject;
+use App\Models\User;
+use App\Services\SubjectService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -34,8 +36,13 @@ class PublicResultTest extends TestCase
             ->assertSee('Student Examination Results')
             ->assertSee('<option value="' . $session->id . '" selected>', false);
 
-        // Homepage also shows the Results tab in public navigation
-        $this->get('/')->assertOk()->assertSee(route('public.results.index'));
+        // Homepage shows the Results dropdown with both Exam Results and Our Toppers
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Exam Results')
+            ->assertSee('Our Toppers')
+            ->assertSee(route('public.results.index'))
+            ->assertSee(route('public.toppers.index'));
     }
 
     public function test_public_results_displays_top_three_hero_and_roll_no_wise_marks_excluding_drafts(): void
@@ -227,5 +234,169 @@ class PublicResultTest extends TestCase
         // Draft-only student must return 404 for both public marksheet and download
         $this->get(route('public.results.marksheet', ['admission' => $draftStudent->id, 'exam' => $exam->id]))->assertNotFound();
         $this->get(route('public.results.studentDownload', ['admission' => $draftStudent->id, 'exam' => $exam->id]))->assertNotFound();
+    }
+
+    public function test_admin_can_sort_subjects_per_class_and_results_follow_class_subject_order(): void
+    {
+        $admin = User::factory()->create();
+
+        $session = AcademicSession::firstOrCreate(
+            ['name' => '2026-27'],
+            ['is_current' => true, 'status' => 'Active']
+        );
+        AcademicSession::where('id', '!=', $session->id)->update(['is_current' => false]);
+        $session->update(['is_current' => true]);
+
+        $class1 = SchoolClass::firstOrCreate(['code' => '1'], ['name' => 'Class 1', 'sort_order' => 4, 'is_active' => true]);
+        $class2 = SchoolClass::firstOrCreate(['code' => '2'], ['name' => 'Class 2', 'sort_order' => 5, 'is_active' => true]);
+
+        $subjectService = app(SubjectService::class);
+        $hindi = $subjectService->create(['name' => 'SortTest Hindi', 'status' => 'Active', 'class_ids' => [$class1->id, $class2->id]]);
+        $english = $subjectService->create(['name' => 'SortTest English', 'status' => 'Active', 'class_ids' => [$class1->id, $class2->id]]);
+
+        // Reorder for Class 1: Hindi = 1, English = 2
+        $this->actingAs($admin)->post(route('admin.subjects.reorder'), [
+            'school_class_id' => $class1->id,
+            'orders' => [$hindi->id => 1, $english->id => 2],
+        ])->assertRedirect();
+
+        // Reorder for Class 2: English = 1, Hindi = 2
+        $this->actingAs($admin)->post(route('admin.subjects.reorder'), [
+            'school_class_id' => $class2->id,
+            'orders' => [$english->id => 1, $hindi->id => 2],
+        ])->assertRedirect();
+
+        $c1Subjects = $class1->subjects()->whereIn('subjects.id', [$hindi->id, $english->id])->pluck('subjects.name')->all();
+        $c2Subjects = $class2->subjects()->whereIn('subjects.id', [$hindi->id, $english->id])->pluck('subjects.name')->all();
+        $this->assertSame(['SortTest Hindi', 'SortTest English'], $c1Subjects);
+        $this->assertSame(['SortTest English', 'SortTest Hindi'], $c2Subjects);
+
+        // Configure exams + published marks for both classes and verify public results headers follow class sort order
+        $examType = ExamType::firstOrCreate(['code' => 'SORT_TEST_EX'], ['name' => 'Sort Test Exam', 'sort_order' => 60, 'status' => 'Active']);
+
+        foreach ([$class1, $class2] as $idx => $cls) {
+            $ex = Exam::create([
+                'academic_session_id' => $session->id,
+                'school_class_id' => $cls->id,
+                'exam_type_id' => $examType->id,
+                'name' => 'Sort Check Exam ' . ($idx + 1),
+                'status' => 'Active',
+            ]);
+            // Deliberately create English ExamSubject BEFORE Hindi so DB id order != Class 1 order
+            $esEng = ExamSubject::create(['exam_id' => $ex->id, 'subject_id' => $english->id, 'max_marks' => 100, 'pass_marks' => 33]);
+            $esHin = ExamSubject::create(['exam_id' => $ex->id, 'subject_id' => $hindi->id, 'max_marks' => 100, 'pass_marks' => 33]);
+
+            $stu = Admission::create([
+                'admission_no' => 'SORT-STU-' . $cls->id,
+                'name' => 'Sort Student ' . $cls->code,
+                'class' => $cls->code,
+                'academic_session_id' => $session->id,
+                'status' => 'Approved',
+            ]);
+            StudentEnrollment::updateOrCreate(
+                ['admission_id' => $stu->id, 'academic_session_id' => $session->id],
+                ['school_class_id' => $cls->id, 'roll_no' => '1', 'status' => 'Active']
+            );
+            StudentMark::create([
+                'exam_id' => $ex->id, 'exam_subject_id' => $esEng->id, 'academic_session_id' => $session->id,
+                'school_class_id' => $cls->id, 'subject_id' => $english->id, 'admission_id' => $stu->id,
+                'max_marks' => 100, 'obtained_marks' => 80, 'attendance_status' => 'Present', 'status' => 'Published',
+            ]);
+            StudentMark::create([
+                'exam_id' => $ex->id, 'exam_subject_id' => $esHin->id, 'academic_session_id' => $session->id,
+                'school_class_id' => $cls->id, 'subject_id' => $hindi->id, 'admission_id' => $stu->id,
+                'max_marks' => 100, 'obtained_marks' => 90, 'attendance_status' => 'Present', 'status' => 'Published',
+            ]);
+        }
+
+        $res1Html = $this->get(route('public.results.index', ['academic_session_id' => $session->id, 'school_class_id' => $class1->id]))
+            ->assertOk()->getContent();
+        $t1 = substr($res1Html, strpos($res1Html, 'Class Result Sheet'));
+        $this->assertTrue(strpos($t1, 'SortTest Hindi') < strpos($t1, 'SortTest English'), 'Class 1 must display Hindi before English.');
+
+        $res2Html = $this->get(route('public.results.index', ['academic_session_id' => $session->id, 'school_class_id' => $class2->id]))
+            ->assertOk()->getContent();
+        $t2 = substr($res2Html, strpos($res2Html, 'Class Result Sheet'));
+        $this->assertTrue(strpos($t2, 'SortTest English') < strpos($t2, 'SortTest Hindi'), 'Class 2 must display English before Hindi.');
+    }
+
+    public function test_our_toppers_page_lists_all_classes_first_and_second_rankers_with_photos(): void
+    {
+        $session = AcademicSession::firstOrCreate(
+            ['name' => '2026-27'],
+            ['is_current' => true, 'status' => 'Active']
+        );
+        AcademicSession::where('id', '!=', $session->id)->update(['is_current' => false]);
+        $session->update(['is_current' => true]);
+
+        $nursery = SchoolClass::firstOrCreate(['code' => 'Nursery'], ['name' => 'Nursery', 'sort_order' => 1, 'is_active' => true]);
+        $lkg = SchoolClass::firstOrCreate(['code' => 'LKG'], ['name' => 'LKG', 'sort_order' => 2, 'is_active' => true]);
+        $ukg = SchoolClass::firstOrCreate(['code' => 'UKG'], ['name' => 'UKG', 'sort_order' => 3, 'is_active' => true]);
+        $sub = Subject::firstOrCreate(['name' => 'TOPPER-TEST-SUB'], ['code' => 'TTS', 'status' => 'Active']);
+        $examType = ExamType::firstOrCreate(['code' => 'TOPPER_PUB_EX'], ['name' => 'Topper Pub Exam', 'sort_order' => 70, 'status' => 'Active']);
+
+        foreach ([$nursery, $lkg] as $cls) {
+            $ex = Exam::create([
+                'academic_session_id' => $session->id,
+                'school_class_id' => $cls->id,
+                'exam_type_id' => $examType->id,
+                'name' => 'Topper Annual Test',
+                'status' => 'Active',
+            ]);
+            $es = ExamSubject::create(['exam_id' => $ex->id, 'subject_id' => $sub->id, 'max_marks' => 100, 'pass_marks' => 33]);
+
+            $students = [
+                ['name' => $cls->code . ' First Topper',  'photo' => "uploads/photos/{$cls->code}_1.jpg", 'marks' => 97, 'status' => 'Published', 'roll' => '1'],
+                ['name' => $cls->code . ' Second Topper', 'photo' => "uploads/photos/{$cls->code}_2.jpg", 'marks' => 91, 'status' => 'Published', 'roll' => '2'],
+                ['name' => $cls->code . ' Third Student', 'photo' => "uploads/photos/{$cls->code}_3.jpg", 'marks' => 80, 'status' => 'Published', 'roll' => '3'],
+                ['name' => $cls->code . ' Draft Topper',  'photo' => null,                                  'marks' => 99, 'status' => 'Draft',     'roll' => '4'],
+            ];
+
+            foreach ($students as $st) {
+                $adm = Admission::create([
+                    'admission_no' => 'TOP-' . $cls->code . '-' . $st['roll'],
+                    'name' => $st['name'],
+                    'class' => $cls->code,
+                    'academic_session_id' => $session->id,
+                    'student_photo' => $st['photo'],
+                    'status' => 'Approved',
+                ]);
+                StudentEnrollment::updateOrCreate(
+                    ['admission_id' => $adm->id, 'academic_session_id' => $session->id],
+                    ['school_class_id' => $cls->id, 'roll_no' => $st['roll'], 'status' => 'Active']
+                );
+                StudentMark::create([
+                    'exam_id' => $ex->id, 'exam_subject_id' => $es->id, 'academic_session_id' => $session->id,
+                    'school_class_id' => $cls->id, 'subject_id' => $sub->id, 'admission_id' => $adm->id,
+                    'max_marks' => 100, 'obtained_marks' => $st['marks'], 'attendance_status' => 'Present', 'status' => $st['status'],
+                ]);
+            }
+        }
+
+        $response = $this->get(route('public.toppers.index', ['exam_type_id' => $examType->id]));
+
+        $response->assertOk()
+            ->assertSee('Our School Toppers')
+            ->assertSee('>SN<', false)
+            ->assertSee('>Class<', false)
+            ->assertSee('>1st Rank<', false)
+            ->assertSee('>2nd Rank<', false)
+            ->assertSee('>3rd Rank<', false)
+            ->assertSee('Nursery First Topper')
+            ->assertSee('Nursery Second Topper')
+            ->assertSee('Nursery Third Student')
+            ->assertSee('LKG First Topper')
+            ->assertSee('LKG Second Topper')
+            ->assertSee('LKG Third Student')
+            ->assertSee('uploads/photos/Nursery_1.jpg')
+            ->assertSee('uploads/photos/LKG_2.jpg')
+            ->assertSee('uploads/photos/Nursery_3.jpg')
+            ->assertSee('97.00%')
+            ->assertSee('91.00%')
+            ->assertSee('80.00%')
+            ->assertDontSee('Nursery Draft Topper');
+
+        // Ensure 3rd topper from LKG does not leak into subsequent classes with no published results (e.g. UKG)
+        $this->assertSame(1, substr_count($response->getContent(), '>LKG Third Student<'));
     }
 }

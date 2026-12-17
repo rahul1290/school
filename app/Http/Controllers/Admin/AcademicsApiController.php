@@ -41,9 +41,7 @@ class AcademicsApiController extends Controller
 
     public function examSubjects(Exam $exam)
     {
-        $examSubjects = $exam->examSubjects()
-            ->with('subject:id,name,code')
-            ->get()
+        $examSubjects = $exam->orderedExamSubjects()
             ->map(function ($es) {
                 return [
                     'id' => $es->id,

@@ -51,7 +51,7 @@ class MarksEntryController extends Controller
 
         $selectedExam = $selectedExamId ? $exams->firstWhere('id', $selectedExamId) : null;
         $examSubjects = $selectedExam
-            ? $selectedExam->examSubjects()->with('subject')->get()
+            ? $selectedExam->orderedExamSubjects()
             : collect();
 
         $sheetData = null;

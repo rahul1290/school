@@ -24,7 +24,7 @@ class ResultService
         bool $publishedOnly = true,
         ?string $search = null
     ): array {
-        $examSubjects = $exam->examSubjects()->with('subject')->get();
+        $examSubjects = $exam->orderedExamSubjects();
 
         $enrollmentsQuery = StudentEnrollment::with('admission')
             ->where('academic_session_id', $session->id)
@@ -111,7 +111,7 @@ class ResultService
     public function getStudentMarksheet(Admission $admission, Exam $exam, bool $publishedOnly = false): array
     {
         $exam->load(['academicSession', 'schoolClass', 'examType']);
-        $examSubjects = $exam->examSubjects()->with('subject')->get();
+        $examSubjects = $exam->orderedExamSubjects();
 
         $enrollment = StudentEnrollment::where('admission_id', $admission->id)
             ->where('academic_session_id', $exam->academic_session_id)
@@ -231,7 +231,7 @@ class ResultService
             if (! $col['exam']) {
                 continue;
             }
-            foreach ($col['exam']->examSubjects as $es) {
+            foreach ($col['exam']->orderedExamSubjects() as $es) {
                 if ($es->subject && ! $subjectMap->has($es->subject_id)) {
                     $subjectMap->put($es->subject_id, $es->subject);
                 }
@@ -403,7 +403,7 @@ class ResultService
 
                 $computed = $this->computeStudentResult(
                     $enrollment,
-                    $exam->examSubjects,
+                    $exam->orderedExamSubjects(),
                     $studentMarks,
                     $gradingRules,
                     $admission

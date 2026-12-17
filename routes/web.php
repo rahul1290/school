@@ -31,6 +31,7 @@ Route::get('/admission', function () {
 Route::post('/admission', [AdmissionController::class, 'store'])->name('admissions.store');
 
 Route::get('/results', [App\Http\Controllers\PublicResultController::class, 'index'])->name('public.results.index');
+Route::get('/our-toppers', [App\Http\Controllers\PublicResultController::class, 'toppers'])->name('public.toppers.index');
 Route::get('/results/marksheet/{admission}/{exam}', [App\Http\Controllers\PublicResultController::class, 'marksheet'])->name('public.results.marksheet');
 Route::get('/results/marksheet/{admission}/{exam}/download', [App\Http\Controllers\PublicResultController::class, 'downloadStudent'])->name('public.results.studentDownload');
 
@@ -66,6 +67,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::resource('students', App\Http\Controllers\Admin\StudentController::class)->except(['show']);
 
     // Subject Management
+    Route::post('/subjects/reorder', [App\Http\Controllers\Admin\SubjectController::class, 'reorder'])->name('subjects.reorder');
     Route::resource('subjects', App\Http\Controllers\Admin\SubjectController::class);
 
     // Exam Types & Academic Sessions / Enrollments
