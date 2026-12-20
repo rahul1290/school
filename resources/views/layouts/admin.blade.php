@@ -155,5 +155,83 @@
             });
         });
     </script>
+
+    <!-- Global Admin Action Loader Overlay -->
+    <div id="admin-global-loader"
+         class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/45 backdrop-blur-[1.5px]"
+         aria-live="polite" aria-busy="true">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 px-7 py-6 flex flex-col items-center gap-3.5 max-w-xs w-[90%] text-center">
+            <div class="w-11 h-11 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin"></div>
+            <div>
+                <p id="admin-global-loader-text" class="text-sm font-bold text-slate-900 font-['Outfit']">Processing, please wait...</p>
+                <p class="text-xs text-slate-500 mt-0.5">Please do not close or refresh this page.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const loaderEl = document.getElementById('admin-global-loader');
+            const loaderTextEl = document.getElementById('admin-global-loader-text');
+
+            window.showAdminLoader = function (message) {
+                if (!loaderEl) return;
+                if (loaderTextEl) {
+                    loaderTextEl.textContent = message || 'Processing, please wait...';
+                }
+                loaderEl.classList.remove('hidden');
+                loaderEl.classList.add('flex');
+            };
+
+            window.hideAdminLoader = function () {
+                if (!loaderEl) return;
+                loaderEl.classList.add('hidden');
+                loaderEl.classList.remove('flex');
+            };
+
+            function resolveFormLoaderMessage(form, submitter) {
+                if (submitter && submitter.dataset && submitter.dataset.loaderText) {
+                    return submitter.dataset.loaderText;
+                }
+                if (form && form.dataset && form.dataset.loaderText) {
+                    return form.dataset.loaderText;
+                }
+                if (form && form.method && form.method.toUpperCase() === 'GET') {
+                    return 'Loading records, please wait...';
+                }
+                if (submitter && submitter.textContent) {
+                    const label = submitter.textContent.trim();
+                    if (label.length > 0 && label.length <= 40) {
+                        return label + '...';
+                    }
+                }
+                return 'Saving changes, please wait...';
+            }
+
+            // Show loader on valid form submits (after onsubmit / Alpine validation runs)
+            document.addEventListener('submit', function (event) {
+                const form = event.target;
+                if (!form || form.tagName !== 'FORM') return;
+                if (event.defaultPrevented || form.hasAttribute('data-no-loader')) return;
+                if (form.target && form.target === '_blank') return;
+
+                window.showAdminLoader(resolveFormLoaderMessage(form, event.submitter || document.activeElement));
+            });
+
+            // Also cover programmatic form.submit() calls (e.g. onchange="this.form.submit()" and Delete Now)
+            const nativeSubmit = HTMLFormElement.prototype.submit;
+            HTMLFormElement.prototype.submit = function () {
+                if (!this.hasAttribute('data-no-loader') && (!this.target || this.target !== '_blank')) {
+                    window.showAdminLoader(resolveFormLoaderMessage(this, document.activeElement));
+                }
+                return nativeSubmit.apply(this, arguments);
+            };
+
+            // Hide loader if restored from browser back-forward cache
+            window.addEventListener('pageshow', function () {
+                window.hideAdminLoader();
+            });
+        })();
+    </script>
 </body>
 </html>

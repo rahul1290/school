@@ -12,7 +12,7 @@
             </a>
         </div>
 
-        @if(session('success') && session('success') !== 'your data has been stored')
+        @if(session('success'))
             <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
                 <span class="block sm:inline">{{ session('success') }}</span>
             </div>
@@ -30,7 +30,7 @@
         <div class="bg-white shadow rounded-lg mb-8 p-6 border border-slate-100">
             <h2 class="text-xl font-bold text-slate-900 mb-6 font-['Outfit']">Manage Section Content: {{ ucfirst($section->identifier) }}</h2>
             
-            <form action="{{ route('admin.homepage.update', $section) }}" method="POST" class="space-y-4">
+            <form action="{{ route('admin.homepage.update', $section) }}" method="POST" data-loader-text="Saving section content..." class="space-y-4">
                 @csrf
                 @method('PUT')
                 <div>
@@ -101,7 +101,7 @@
         <div class="bg-white shadow rounded-lg mb-8 p-6 border border-slate-100">
             <h2 class="text-xl font-bold text-slate-900 mb-6 font-['Outfit']">Add New Image/Achiever</h2>
             
-            <form action="{{ route('admin.homepage.uploadImage', $section) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <form action="{{ route('admin.homepage.uploadImage', $section) }}" method="POST" enctype="multipart/form-data" data-loader-text="Uploading image..." class="space-y-4">
                 @csrf
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -137,7 +137,7 @@
             @if($section->images->isEmpty())
                 <p class="text-slate-500">No images uploaded for this section yet.</p>
             @else
-                <form action="{{ route('admin.homepage.updateImages', $section) }}" method="POST">
+                <form action="{{ route('admin.homepage.updateImages', $section) }}" method="POST" data-loader-text="Updating images settings...">
                     @csrf
                     @method('PUT')
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
@@ -173,9 +173,16 @@
                                         </div>
                                     @endif
 
-                                    <div class="flex justify-between items-center border-t border-slate-200 pt-2 mt-2">
-                                        <label class="text-xs font-medium text-red-600">Delete Image:</label>
-                                        <input type="checkbox" name="images[{{ $img->id }}][delete]" value="1" class="rounded border-red-300 text-red-600 focus:ring-red-500">
+                                    <div class="flex justify-between items-center border-t border-slate-200 pt-2 mt-2 gap-2">
+                                        <label class="inline-flex items-center gap-1.5 text-xs font-medium text-red-600 cursor-pointer">
+                                            <input type="checkbox" name="images[{{ $img->id }}][delete]" value="1" class="rounded border-red-300 text-red-600 focus:ring-red-500">
+                                            <span>Mark for Delete</span>
+                                        </label>
+                                        <button type="button"
+                                                onclick="deleteSingleSectionImage('{{ route('admin.homepage.destroyImage', [$section, $img]) }}')"
+                                                class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-md shadow-sm transition-colors cursor-pointer">
+                                            Delete Now
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -188,6 +195,21 @@
                         </button>
                     </div>
                 </form>
+
+                <form id="delete-single-image-form" method="POST" data-loader-text="Deleting image..." class="hidden">
+                    @csrf
+                    @method('DELETE')
+                </form>
+                <script>
+                    function deleteSingleSectionImage(actionUrl) {
+                        if (!confirm('Are you sure you want to delete this image?')) {
+                            return;
+                        }
+                        const form = document.getElementById('delete-single-image-form');
+                        form.action = actionUrl;
+                        form.submit();
+                    }
+                </script>
             @endif
         </div>
         

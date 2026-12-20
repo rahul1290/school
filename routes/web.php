@@ -51,6 +51,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::put('/homepage/{section}', [App\Http\Controllers\Admin\HomepageController::class, 'update'])->name('homepage.update');
     Route::post('/homepage/{section}/image', [App\Http\Controllers\Admin\HomepageController::class, 'uploadImage'])->name('homepage.uploadImage');
     Route::put('/homepage/{section}/images', [App\Http\Controllers\Admin\HomepageController::class, 'updateImages'])->name('homepage.updateImages');
+    Route::delete('/homepage/{section}/images/{sectionImage}', [App\Http\Controllers\Admin\HomepageController::class, 'destroyImage'])->name('homepage.destroyImage');
 
     // Pages routes
     Route::resource('pages', App\Http\Controllers\Admin\PageController::class)->only(['index', 'edit', 'update']);

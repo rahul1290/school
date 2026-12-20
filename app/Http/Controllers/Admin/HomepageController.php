@@ -79,18 +79,17 @@ class HomepageController extends Controller
     public function updateImages(Request $request, Section $section)
     {
         $images = $request->input('images', []);
-        
+        $deletedCount = 0;
+
         foreach ($images as $id => $data) {
-            $sectionImage = SectionImage::find($id);
-            if ($sectionImage && $sectionImage->section_id === $section->id) {
-                if (isset($data['delete']) && $data['delete'] == 1) {
-                    if (file_exists(public_path($sectionImage->image_path))) {
-                        unlink(public_path($sectionImage->image_path));
-                    }
-                    $sectionImage->delete();
+            $sectionImage = SectionImage::find((int) $id);
+            if ($sectionImage && (int) $sectionImage->section_id === (int) $section->id) {
+                if (! empty($data['delete']) && (string) $data['delete'] === '1') {
+                    $this->deleteSectionImage($sectionImage);
+                    $deletedCount++;
                 } else {
                     $updateData = [
-                        'sort_order' => $data['sort_order'] ?? 0,
+                        'sort_order' => isset($data['sort_order']) ? (int) $data['sort_order'] : 0,
                         'is_active' => isset($data['is_active']) ? true : false,
                     ];
 
@@ -105,6 +104,33 @@ class HomepageController extends Controller
             }
         }
 
-        return redirect()->back()->with('success', 'your data has been stored');
+        $msg = $deletedCount > 0
+            ? "Images updated successfully ({$deletedCount} deleted)."
+            : 'Images updated successfully.';
+
+        return redirect()->back()->with('success', $msg);
+    }
+
+    public function destroyImage(Section $section, SectionImage $sectionImage)
+    {
+        if ((int) $sectionImage->section_id !== (int) $section->id) {
+            abort(404);
+        }
+
+        $this->deleteSectionImage($sectionImage);
+
+        return redirect()->back()->with('success', 'Image deleted successfully.');
+    }
+
+    protected function deleteSectionImage(SectionImage $sectionImage): void
+    {
+        if (! empty($sectionImage->image_path)) {
+            $fullPath = public_path($sectionImage->image_path);
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        $sectionImage->delete();
     }
 }

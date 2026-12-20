@@ -257,7 +257,6 @@
                                         <th class="px-4 py-3.5 text-center text-xs font-bold text-slate-600 uppercase tracking-wider whitespace-nowrap">Percentage</th>
                                         <th class="px-4 py-3.5 text-center text-xs font-bold text-slate-600 uppercase tracking-wider whitespace-nowrap">Grade</th>
                                         <th class="px-4 py-3.5 text-center text-xs font-bold text-slate-600 uppercase tracking-wider whitespace-nowrap">Result</th>
-                                        <th class="px-4 py-3.5 text-right text-xs font-bold text-slate-600 uppercase tracking-wider whitespace-nowrap">Marksheet</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 bg-white">
@@ -338,22 +337,10 @@
                                                     <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Pending</span>
                                                 @endif
                                             </td>
-                                            <td class="px-4 py-3.5 whitespace-nowrap text-right">
-                                                <div class="inline-flex items-center gap-1.5">
-                                                    <a href="{{ route('public.results.marksheet', ['admission' => $student->id, 'exam' => $selectedExam->id]) }}"
-                                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white border border-indigo-200 transition-colors">
-                                                        <span>&#128424; Print</span>
-                                                    </a>
-                                                    <a href="{{ route('public.results.studentDownload', ['admission' => $student->id, 'exam' => $selectedExam->id]) }}"
-                                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 transition-colors">
-                                                        <span>&#8681; Download</span>
-                                                    </a>
-                                                </div>
-                                            </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="{{ 8 + $report['examSubjects']->count() }}" class="px-6 py-10 text-center text-slate-500">
+                                            <td colspan="{{ 7 + $report['examSubjects']->count() }}" class="px-6 py-10 text-center text-slate-500">
                                                 No student records matched your search.
                                             </td>
                                         </tr>

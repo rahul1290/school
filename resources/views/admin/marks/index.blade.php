@@ -294,10 +294,15 @@
                 this.examSubjects = [];
                 if (!this.sessionId || !this.classId) return;
 
-                const url = `${examsApiUrl}?academic_session_id=${encodeURIComponent(this.sessionId)}&school_class_id=${encodeURIComponent(this.classId)}`;
-                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-                const data = await res.json();
-                this.exams = data.exams || [];
+                if (window.showAdminLoader) window.showAdminLoader('Loading examinations...');
+                try {
+                    const url = `${examsApiUrl}?academic_session_id=${encodeURIComponent(this.sessionId)}&school_class_id=${encodeURIComponent(this.classId)}`;
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    this.exams = data.exams || [];
+                } finally {
+                    if (window.hideAdminLoader) window.hideAdminLoader();
+                }
             },
 
             async loadExamSubjects() {
@@ -305,10 +310,15 @@
                 this.examSubjects = [];
                 if (!this.examId) return;
 
-                const url = examSubjectsUrlTemplate.replace('__EXAM_ID__', this.examId);
-                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-                const data = await res.json();
-                this.examSubjects = data.subjects || [];
+                if (window.showAdminLoader) window.showAdminLoader('Loading exam subjects...');
+                try {
+                    const url = examSubjectsUrlTemplate.replace('__EXAM_ID__', this.examId);
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    this.examSubjects = data.subjects || [];
+                } finally {
+                    if (window.hideAdminLoader) window.hideAdminLoader();
+                }
             }
         };
     }

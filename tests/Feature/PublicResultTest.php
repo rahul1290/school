@@ -200,13 +200,13 @@ class PublicResultTest extends TestCase
         $this->assertNotFalse($nameHdr);
         $this->assertTrue($serialHdr < $rankHdr && $rankHdr < $nameHdr, 'Rank column must follow Serial No column.');
         $this->assertStringContainsString('#4', $tableHtml);
-        $this->assertStringContainsString('>Marksheet<', $tableHtml);
+        $this->assertStringNotContainsString('>Marksheet<', $tableHtml);
 
         $vikram = Admission::where('admission_no', 'PUB-010')->firstOrFail();
         $draftStudent = Admission::where('admission_no', 'PUB-005')->firstOrFail();
 
-        $this->assertStringContainsString(route('public.results.marksheet', ['admission' => $vikram->id, 'exam' => $exam->id]), $tableHtml);
-        $this->assertStringContainsString(route('public.results.studentDownload', ['admission' => $vikram->id, 'exam' => $exam->id]), $tableHtml);
+        $this->assertStringNotContainsString(route('public.results.marksheet', ['admission' => $vikram->id, 'exam' => $exam->id]), $tableHtml);
+        $this->assertStringNotContainsString(route('public.results.studentDownload', ['admission' => $vikram->id, 'exam' => $exam->id]), $tableHtml);
 
         // Verify Table is sorted by Student Name ascending: Karan -> Neha -> Vikram -> Zoya, and Draft Student is hidden
         $pKaran = strpos($tableHtml, 'Karan Roll Two');

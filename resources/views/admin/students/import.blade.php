@@ -43,7 +43,7 @@
         <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <h2 class="text-lg font-bold text-slate-900 font-['Outfit'] mb-4 pb-2 border-b border-slate-100">Upload Student Spreadsheet</h2>
 
-            <form action="{{ route('admin.students.import.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+            <form action="{{ route('admin.students.import.store') }}" method="POST" enctype="multipart/form-data" data-loader-text="Uploading & importing student sheet..." class="space-y-5">
                 @csrf
 
                 <div>
