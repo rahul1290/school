@@ -123,7 +123,7 @@
             <a href="{{ url('/') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->is('/') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Home</a>
             
             <!-- About subpages rendered inline as an accordion -->
-            <div x-data="{ aboutOpen: {{ request()->is('about-us') || request()->is('aboutus/*') ? 'true' : 'false' }} }" class="space-y-1">
+            <div x-data="{ aboutOpen: {{ request()->is('about-us') || request()->is('aboutus/*') || request()->routeIs('public.faculties.*') ? 'true' : 'false' }} }" class="space-y-1">
                 <div class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl hover:bg-slate-50 text-slate-700">
                     <a href="{{ url('/about-us') }}" class="text-base font-semibold flex-grow">About Us</a>
                     <button @click="aboutOpen = !aboutOpen" type="button" class="p-1 focus:outline-none cursor-pointer">
@@ -135,9 +135,12 @@
                     <a href="{{ url('/aboutus/campus') }}" class="block px-4 py-2 rounded-lg text-sm {{ request()->is('aboutus/campus') ? 'text-orange-600 font-bold bg-orange-50/50' : 'text-slate-600 hover:bg-slate-50 font-semibold' }}">Campus</a>
                     <a href="{{ url('/aboutus/achievements') }}" class="block px-4 py-2 rounded-lg text-sm {{ request()->is('aboutus/achievements') ? 'text-orange-600 font-bold bg-orange-50/50' : 'text-slate-600 hover:bg-slate-50 font-semibold' }}">Achievements</a>
                     <a href="{{ url('/aboutus/rules-and-regulations') }}" class="block px-4 py-2 rounded-lg text-sm {{ request()->is('aboutus/rules-and-regulations') ? 'text-orange-600 font-bold bg-orange-50/50' : 'text-slate-600 hover:bg-slate-50 font-semibold' }}">Rules & Regulations</a>
+                    <a href="{{ route('public.faculties.index') }}" class="block px-4 py-2 rounded-lg text-sm {{ request()->routeIs('public.faculties.*') ? 'text-orange-600 font-bold bg-orange-50/50' : 'text-slate-600 hover:bg-slate-50 font-semibold' }}">Faculties</a>
                 </div>
             </div>
 
+            <a href="{{ route('public.academics.index') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->routeIs('public.academics.*') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Academics</a>
+            <a href="{{ route('public.ourFacilities.index') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->routeIs('public.ourFacilities.*') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Our Facilities</a>
             <a href="{{ url('/admission') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->is('admission') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Admission</a>
             <!-- Results subpages rendered inline as an accordion -->
             <div x-data="{ resultsOpen: {{ request()->routeIs('public.results.*') || request()->routeIs('public.toppers.*') ? 'true' : 'false' }} }" class="space-y-1">
@@ -167,12 +170,12 @@
                 </div>
             </div>
             
-            <nav class="hidden md:flex gap-8 items-center">
+            <nav class="hidden md:flex gap-5 lg:gap-7 items-center text-sm lg:text-base">
                 <a href="{{ url('/') }}" class="pb-1 border-b-2 transition-all {{ request()->is('/') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Home</a>
                 
                 <!-- About Dropdown Menu -->
                 <div class="relative group py-2">
-                    <a href="{{ url('/about-us') }}" class="pb-1 border-b-2 transition-all flex items-center gap-1 cursor-pointer {{ request()->is('about-us') || request()->is('aboutus/*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">
+                    <a href="{{ url('/about-us') }}" class="pb-1 border-b-2 transition-all flex items-center gap-1 cursor-pointer {{ request()->is('about-us') || request()->is('aboutus/*') || request()->routeIs('public.faculties.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">
                         <span>About Us</span>
                         <svg class="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
                     </a>
@@ -182,9 +185,12 @@
                         <a href="{{ url('/aboutus/campus') }}" class="block px-5 py-2.5 text-sm {{ request()->is('aboutus/campus') ? 'text-orange-600 bg-orange-50 font-bold' : 'text-slate-700 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:text-white transition-colors font-semibold' }}">Campus</a>
                         <a href="{{ url('/aboutus/achievements') }}" class="block px-5 py-2.5 text-sm {{ request()->is('aboutus/achievements') ? 'text-orange-600 bg-orange-50 font-bold' : 'text-slate-700 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:text-white transition-colors font-semibold' }}">Achievements</a>
                         <a href="{{ url('/aboutus/rules-and-regulations') }}" class="block px-5 py-2.5 text-sm {{ request()->is('aboutus/rules-and-regulations') ? 'text-orange-600 bg-orange-50 font-bold' : 'text-slate-700 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:text-white transition-colors font-semibold' }}">Rules & Regulations</a>
+                        <a href="{{ route('public.faculties.index') }}" class="block px-5 py-2.5 text-sm {{ request()->routeIs('public.faculties.*') ? 'text-orange-600 bg-orange-50 font-bold' : 'text-slate-700 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:text-white transition-colors font-semibold' }}">Faculties</a>
                     </div>
                 </div>
 
+                <a href="{{ route('public.academics.index') }}" class="pb-1 border-b-2 transition-all {{ request()->routeIs('public.academics.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Academics</a>
+                <a href="{{ route('public.ourFacilities.index') }}" class="pb-1 border-b-2 transition-all whitespace-nowrap {{ request()->routeIs('public.ourFacilities.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Our Facilities</a>
                 <a href="{{ url('/admission') }}" class="pb-1 border-b-2 transition-all {{ request()->is('admission') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-bold' }}">Admission</a>
                 <!-- Results Dropdown Menu -->
                 <div class="relative group py-2">

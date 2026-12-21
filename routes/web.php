@@ -31,6 +31,13 @@ Route::get('/admission', function () {
 Route::post('/admission', [AdmissionController::class, 'store'])->name('admissions.store');
 
 Route::get('/results', [App\Http\Controllers\PublicResultController::class, 'index'])->name('public.results.index');
+Route::get('/academics', [App\Http\Controllers\PublicAcademicsController::class, 'index'])->name('public.academics.index');
+Route::get('/academics/calendars/{academicCalendar}/download', [App\Http\Controllers\PublicAcademicsController::class, 'downloadCalendar'])->name('public.academics.calendar.download');
+Route::get('/our-facilities', [App\Http\Controllers\PublicFacilitiesController::class, 'index'])->name('public.ourFacilities.index');
+Route::get('/aboutus/faculties', [App\Http\Controllers\PublicFacultyController::class, 'index'])->name('public.faculties.index');
+Route::get('/faculties', function () {
+    return redirect()->route('public.faculties.index');
+});
 Route::get('/our-toppers', [App\Http\Controllers\PublicResultController::class, 'toppers'])->name('public.toppers.index');
 Route::get('/results/marksheet/{admission}/{exam}', [App\Http\Controllers\PublicResultController::class, 'marksheet'])->name('public.results.marksheet');
 Route::get('/results/marksheet/{admission}/{exam}/download', [App\Http\Controllers\PublicResultController::class, 'downloadStudent'])->name('public.results.studentDownload');
@@ -59,6 +66,46 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     // Settings routes
     Route::get('/settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
     Route::put('/settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+
+    // Academics Page Management (Carousel, Accordions, Calendars)
+    Route::prefix('academics')->name('academics.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\AcademicsController::class, 'index'])->name('index');
+
+        Route::get('/slides', [App\Http\Controllers\Admin\AcademicsController::class, 'slidesIndex'])->name('slides.index');
+        Route::post('/slides', [App\Http\Controllers\Admin\AcademicsController::class, 'storeSlide'])->name('slides.store');
+        Route::put('/slides/{academicSlide}', [App\Http\Controllers\Admin\AcademicsController::class, 'updateSlide'])->name('slides.update');
+        Route::delete('/slides/{academicSlide}', [App\Http\Controllers\Admin\AcademicsController::class, 'destroySlide'])->name('slides.destroy');
+
+        Route::get('/accordions', [App\Http\Controllers\Admin\AcademicsController::class, 'accordionsIndex'])->name('accordions.index');
+        Route::get('/accordions/create', [App\Http\Controllers\Admin\AcademicsController::class, 'createAccordion'])->name('accordions.create');
+        Route::post('/accordions', [App\Http\Controllers\Admin\AcademicsController::class, 'storeAccordion'])->name('accordions.store');
+        Route::get('/accordions/{academicAccordion}/edit', [App\Http\Controllers\Admin\AcademicsController::class, 'editAccordion'])->name('accordions.edit');
+        Route::put('/accordions/{academicAccordion}', [App\Http\Controllers\Admin\AcademicsController::class, 'updateAccordion'])->name('accordions.update');
+        Route::delete('/accordions/{academicAccordion}', [App\Http\Controllers\Admin\AcademicsController::class, 'destroyAccordion'])->name('accordions.destroy');
+
+        Route::get('/calendars', [App\Http\Controllers\Admin\AcademicsController::class, 'calendarsIndex'])->name('calendars.index');
+        Route::post('/calendars', [App\Http\Controllers\Admin\AcademicsController::class, 'storeCalendar'])->name('calendars.store');
+        Route::put('/calendars/{academicCalendar}', [App\Http\Controllers\Admin\AcademicsController::class, 'updateCalendar'])->name('calendars.update');
+        Route::delete('/calendars/{academicCalendar}', [App\Http\Controllers\Admin\AcademicsController::class, 'destroyCalendar'])->name('calendars.destroy');
+    });
+
+    // Admin Our Facilities Management
+    Route::prefix('our-facilities')->name('ourFacilities.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\FacilitiesController::class, 'index'])->name('index');
+        Route::get('/create', [App\Http\Controllers\Admin\FacilitiesController::class, 'create'])->name('create');
+        Route::post('/', [App\Http\Controllers\Admin\FacilitiesController::class, 'store'])->name('store');
+        Route::get('/{facilityAccordion}/edit', [App\Http\Controllers\Admin\FacilitiesController::class, 'edit'])->name('edit');
+        Route::put('/{facilityAccordion}', [App\Http\Controllers\Admin\FacilitiesController::class, 'update'])->name('update');
+        Route::delete('/{facilityAccordion}', [App\Http\Controllers\Admin\FacilitiesController::class, 'destroy'])->name('destroy');
+    });
+
+    // Admin Faculties Management
+    Route::prefix('faculties')->name('faculties.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\FacultyController::class, 'index'])->name('index');
+        Route::post('/', [App\Http\Controllers\Admin\FacultyController::class, 'store'])->name('store');
+        Route::put('/{faculty}', [App\Http\Controllers\Admin\FacultyController::class, 'update'])->name('update');
+        Route::delete('/{faculty}', [App\Http\Controllers\Admin\FacultyController::class, 'destroy'])->name('destroy');
+    });
 
     // Student Management
     Route::get('/students/import', [App\Http\Controllers\Admin\StudentController::class, 'importForm'])->name('students.import');

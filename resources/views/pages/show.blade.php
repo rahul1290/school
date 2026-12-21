@@ -108,6 +108,17 @@
                             Understand our guidelines regarding student discipline, dress code standards, academic attendance, and fee structures.
                         </p>
                     </a>
+
+                    <!-- Faculties / Our Team Card -->
+                    <a href="{{ route('public.faculties.index') }}" class="group block p-6 bg-slate-50 hover:bg-gradient-to-br hover:from-orange-500 hover:to-red-500 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 md:col-span-2">
+                        <div class="flex items-center gap-4 mb-3">
+                            <span class="text-3xl p-3 bg-white rounded-xl group-hover:scale-110 transition-transform shadow-sm">👩‍🏫</span>
+                            <h4 class="text-xl font-bold text-slate-900 group-hover:text-white font-['Outfit']">Faculties &amp; Our Team</h4>
+                        </div>
+                        <p class="text-slate-600 group-hover:text-orange-50 text-sm leading-relaxed">
+                            Meet our dedicated and experienced teachers who mentor and guide every student towards academic excellence and holistic growth.
+                        </p>
+                    </a>
                 </div>
             </div>
         </div>

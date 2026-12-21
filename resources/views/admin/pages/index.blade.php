@@ -85,6 +85,43 @@
                         </td>
                     </tr>
                     @endforeach
+
+                    <!-- Dynamic Module Page: Academics -->
+                    <tr class="hover:bg-slate-50/30 bg-indigo-50/20">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-800 flex items-center gap-2">
+                            <span class="text-indigo-500">🏫</span> Academics
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">/academics</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Dynamic Accordions &amp; Calendars</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <a href="{{ route('admin.academics.accordions.index') }}" class="text-indigo-600 hover:text-indigo-900">Manage Content</a>
+                            <a href="{{ route('public.academics.index') }}" target="_blank" class="text-green-600 hover:text-green-900 ml-3">View</a>
+                        </td>
+                    </tr>
+                    <!-- Dynamic Module Page: Our Facilities -->
+                    <tr class="hover:bg-slate-50/30 bg-indigo-50/20">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-800 flex items-center gap-2">
+                            <span class="text-indigo-500">🏛️</span> Our Facilities
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">/our-facilities</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Dynamic Campus Facility Accordions</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <a href="{{ route('admin.ourFacilities.index') }}" class="text-indigo-600 hover:text-indigo-900">Manage Content</a>
+                            <a href="{{ route('public.ourFacilities.index') }}" target="_blank" class="text-green-600 hover:text-green-900 ml-3">View</a>
+                        </td>
+                    </tr>
+                    <!-- Dynamic Module Page: Faculties -->
+                    <tr class="hover:bg-slate-50/30 bg-indigo-50/20">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-800 flex items-center gap-2">
+                            <span class="text-indigo-500">👩‍🏫</span> Faculties
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">/aboutus/faculties</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Dynamic Faculty Team Grid</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <a href="{{ route('admin.faculties.index') }}" class="text-indigo-600 hover:text-indigo-900">Manage Content</a>
+                            <a href="{{ route('public.faculties.index') }}" target="_blank" class="text-green-600 hover:text-green-900 ml-3">View</a>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>

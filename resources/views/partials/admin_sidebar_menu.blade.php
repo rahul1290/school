@@ -22,6 +22,29 @@
                     <span class="text-lg">📚</span>
                     <span>Custom Pages</span>
                 </a>
+                <ul class="mt-1 ml-4 pl-3 border-l border-slate-700/70 space-y-1">
+                    <li>
+                        <a href="{{ route('admin.academics.accordions.index') }}"
+                           class="group flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.academics.index', 'admin.academics.slides.*', 'admin.academics.accordions.*', 'admin.academics.calendars.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                            <span class="text-slate-500 font-mono">└─</span>
+                            <span>Academics Page</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.ourFacilities.index') }}"
+                           class="group flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.ourFacilities.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                            <span class="text-slate-500 font-mono">└─</span>
+                            <span>Our Facilities Page</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.faculties.index') }}"
+                           class="group flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.faculties.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                            <span class="text-slate-500 font-mono">└─</span>
+                            <span>Faculties Page</span>
+                        </a>
+                    </li>
+                </ul>
             </li>
             <li>
                 <a href="{{ route('admin.settings.index') }}" 
