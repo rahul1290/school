@@ -10,7 +10,7 @@
 
     $sessionLabel = str_replace('-', ' - ', $session->name ?? '');
     $classCode = $schoolClass ? $schoolClass->code : $admission->class;
-    $classLabel = is_numeric($classCode) ? 'Class ' . $classCode : $classCode;
+    $classLabel = preg_replace('/^\s*class\s+/i', '', trim((string) $classCode));
 
     $dobFormatted = '';
     if (! empty($admission->dob)) {

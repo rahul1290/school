@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
-use Illuminate\Http\Request;
+use App\Services\VacancyService;
 
 class PageController extends Controller
 {
     public function show($slug)
     {
         $page = Page::where('slug', $slug)->firstOrFail();
-        return view('pages.show', compact('page'));
+        $vacancies = $slug === 'contact'
+            ? app(VacancyService::class)->getPublicVacancies()
+            : [];
+
+        return view('pages.show', compact('page', 'vacancies'));
     }
 }

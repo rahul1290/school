@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             AcademicExamSeeder::class,
             AcademicsSeeder::class,
             FacilitiesSeeder::class,
+            GallerySeeder::class,
+            VacancySeeder::class,
         ]);
     }
 }

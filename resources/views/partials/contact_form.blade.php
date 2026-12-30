@@ -1,8 +1,17 @@
-<div class="mt-12 bg-white rounded-3xl shadow-[0_15px_40px_rgba(0,0,0,0.08)] overflow-hidden border border-slate-100 p-8 md:p-12 max-w-4xl mx-auto">
+<div class="bg-white rounded-3xl shadow-[0_15px_40px_rgba(0,0,0,0.08)] overflow-hidden border border-slate-100 p-6 sm:p-8 lg:p-10 w-full">
     
-    <div class="text-center mb-10">
-        <h3 class="text-3xl font-bold text-slate-800 font-['Outfit']">Write to Us</h3>
-        <p class="mt-3 text-slate-500 text-lg">Fill out the form and our team will get back to you within 24 hours.</p>
+    <div class="text-center mb-8">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3">
+            ✉️ Contact Us
+        </span>
+        <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 font-['Outfit']">Write to Us</h3>
+        <p class="mt-2.5 text-slate-500 text-sm sm:text-base">Fill out the form and our team will get back to you within 24 hours.</p>
+        <div class="mt-3 lg:hidden">
+            <a href="#careers-section"
+               class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 text-xs font-bold transition">
+                <span>💼 Looking for a Teaching / Staff Job? View Open Vacancies &amp; Apply &darr;</span>
+            </a>
+        </div>
         <div class="w-24 h-1 bg-blue-600 mx-auto mt-4 rounded-full"></div>
     </div>
 

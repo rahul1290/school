@@ -34,6 +34,8 @@ Route::get('/results', [App\Http\Controllers\PublicResultController::class, 'ind
 Route::get('/academics', [App\Http\Controllers\PublicAcademicsController::class, 'index'])->name('public.academics.index');
 Route::get('/academics/calendars/{academicCalendar}/download', [App\Http\Controllers\PublicAcademicsController::class, 'downloadCalendar'])->name('public.academics.calendar.download');
 Route::get('/our-facilities', [App\Http\Controllers\PublicFacilitiesController::class, 'index'])->name('public.ourFacilities.index');
+Route::get('/gallery', [App\Http\Controllers\PublicGalleryController::class, 'index'])->name('public.gallery.index');
+Route::get('/gallery/downloads/{schoolDownload}', [App\Http\Controllers\PublicGalleryController::class, 'download'])->name('public.gallery.download');
 Route::get('/aboutus/faculties', [App\Http\Controllers\PublicFacultyController::class, 'index'])->name('public.faculties.index');
 Route::get('/faculties', function () {
     return redirect()->route('public.faculties.index');
@@ -107,6 +109,31 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
         Route::delete('/{faculty}', [App\Http\Controllers\Admin\FacultyController::class, 'destroy'])->name('destroy');
     });
 
+    // Admin Gallery & Downloads Management
+    Route::prefix('gallery')->name('gallery.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\GalleryController::class, 'index'])->name('index');
+
+        Route::get('/albums', [App\Http\Controllers\Admin\GalleryController::class, 'albumsIndex'])->name('albums.index');
+        Route::post('/albums', [App\Http\Controllers\Admin\GalleryController::class, 'storeAlbum'])->name('albums.store');
+        Route::put('/albums/{galleryAlbum}', [App\Http\Controllers\Admin\GalleryController::class, 'updateAlbum'])->name('albums.update');
+        Route::delete('/albums/{galleryAlbum}', [App\Http\Controllers\Admin\GalleryController::class, 'destroyAlbum'])->name('albums.destroy');
+
+        Route::get('/photos', [App\Http\Controllers\Admin\GalleryController::class, 'photosIndex'])->name('photos.index');
+        Route::post('/photos', [App\Http\Controllers\Admin\GalleryController::class, 'storePhotos'])->name('photos.store');
+        Route::put('/photos/{galleryPhoto}', [App\Http\Controllers\Admin\GalleryController::class, 'updatePhoto'])->name('photos.update');
+        Route::delete('/photos/{galleryPhoto}', [App\Http\Controllers\Admin\GalleryController::class, 'destroyPhoto'])->name('photos.destroy');
+
+        Route::get('/videos', [App\Http\Controllers\Admin\GalleryController::class, 'videosIndex'])->name('videos.index');
+        Route::post('/videos', [App\Http\Controllers\Admin\GalleryController::class, 'storeVideo'])->name('videos.store');
+        Route::put('/videos/{galleryVideo}', [App\Http\Controllers\Admin\GalleryController::class, 'updateVideo'])->name('videos.update');
+        Route::delete('/videos/{galleryVideo}', [App\Http\Controllers\Admin\GalleryController::class, 'destroyVideo'])->name('videos.destroy');
+
+        Route::get('/downloads', [App\Http\Controllers\Admin\GalleryController::class, 'downloadsIndex'])->name('downloads.index');
+        Route::post('/downloads', [App\Http\Controllers\Admin\GalleryController::class, 'storeDownload'])->name('downloads.store');
+        Route::put('/downloads/{schoolDownload}', [App\Http\Controllers\Admin\GalleryController::class, 'updateDownload'])->name('downloads.update');
+        Route::delete('/downloads/{schoolDownload}', [App\Http\Controllers\Admin\GalleryController::class, 'destroyDownload'])->name('downloads.destroy');
+    });
+
     // Student Management
     Route::get('/students/import', [App\Http\Controllers\Admin\StudentController::class, 'importForm'])->name('students.import');
     Route::post('/students/import', [App\Http\Controllers\Admin\StudentController::class, 'import'])->name('students.import.store');
@@ -151,10 +178,27 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
         Route::get('/exams/{exam}/subjects', [App\Http\Controllers\Admin\AcademicsApiController::class, 'examSubjects'])->name('examSubjects');
         Route::get('/marks-sheet', [App\Http\Controllers\Admin\AcademicsApiController::class, 'marksSheet'])->name('marksSheet');
     });
+
+    // Admin Vacancies & Job Applications Management
+    Route::prefix('vacancies')->name('vacancies.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\VacancyController::class, 'index'])->name('index');
+        Route::post('/', [App\Http\Controllers\Admin\VacancyController::class, 'store'])->name('store');
+        Route::put('/{vacancy}', [App\Http\Controllers\Admin\VacancyController::class, 'update'])->name('update');
+        Route::delete('/{vacancy}', [App\Http\Controllers\Admin\VacancyController::class, 'destroy'])->name('destroy');
+
+        Route::get('/applications', [App\Http\Controllers\Admin\VacancyController::class, 'applicationsIndex'])->name('applications.index');
+        Route::patch('/applications/{jobApplication}', [App\Http\Controllers\Admin\VacancyController::class, 'updateApplication'])->name('applications.update');
+        Route::delete('/applications/{jobApplication}', [App\Http\Controllers\Admin\VacancyController::class, 'destroyApplication'])->name('applications.destroy');
+        Route::get('/applications/{jobApplication}/resume', [App\Http\Controllers\Admin\VacancyController::class, 'downloadResume'])->name('applications.resume');
+    });
 });
 
-// Contact Form Route
+// Contact Form & Vacancy Application Routes
 Route::post('/contact/submit', [App\Http\Controllers\ContactController::class, 'submit'])->name('contact.submit');
+Route::post('/contact/vacancy-apply', [App\Http\Controllers\PublicVacancyController::class, 'apply'])->name('public.vacancies.apply');
+Route::get('/careers', function () {
+    return redirect(url('/contact') . '#careers-section');
+})->name('public.careers.redirect');
 
 // Generic Pages (must be at the bottom to avoid catching other routes like /admin)
 Route::get('/about-us', [App\Http\Controllers\PageController::class, 'show'])

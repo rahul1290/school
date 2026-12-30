@@ -122,6 +122,18 @@
                             <a href="{{ route('public.faculties.index') }}" target="_blank" class="text-green-600 hover:text-green-900 ml-3">View</a>
                         </td>
                     </tr>
+                    <!-- Dynamic Module Page: Gallery & Downloads -->
+                    <tr class="hover:bg-slate-50/30 bg-indigo-50/20">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-800 flex items-center gap-2">
+                            <span class="text-indigo-500">🖼️</span> Gallery &amp; Downloads
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">/gallery</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Albums, Photos, Videos &amp; Documents</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <a href="{{ route('admin.gallery.albums.index') }}" class="text-indigo-600 hover:text-indigo-900">Manage Content</a>
+                            <a href="{{ route('public.gallery.index') }}" target="_blank" class="text-green-600 hover:text-green-900 ml-3">View</a>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>

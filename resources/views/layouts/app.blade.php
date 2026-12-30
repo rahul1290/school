@@ -140,7 +140,7 @@
             </div>
 
             <a href="{{ route('public.academics.index') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->routeIs('public.academics.*') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Academics</a>
-            <a href="{{ route('public.ourFacilities.index') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->routeIs('public.ourFacilities.*') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Our Facilities</a>
+            <a href="{{ route('public.ourFacilities.index') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->routeIs('public.ourFacilities.*') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Facilities</a>
             <a href="{{ url('/admission') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->is('admission') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Admission</a>
             <!-- Results subpages rendered inline as an accordion -->
             <div x-data="{ resultsOpen: {{ request()->routeIs('public.results.*') || request()->routeIs('public.toppers.*') ? 'true' : 'false' }} }" class="space-y-1">
@@ -155,6 +155,7 @@
                     <a href="{{ route('public.toppers.index') }}" class="block px-4 py-2 rounded-lg text-sm {{ request()->routeIs('public.toppers.*') ? 'text-orange-600 font-bold bg-orange-50/50' : 'text-slate-600 hover:bg-slate-50 font-semibold' }}">Our Toppers</a>
                 </div>
             </div>
+            <a href="{{ route('public.gallery.index') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->routeIs('public.gallery.*') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Gallery</a>
             <a href="{{ url('/contact') }}" class="block px-4 py-2.5 rounded-xl text-base {{ request()->is('contact') ? 'bg-orange-50 text-orange-600 font-bold' : 'text-slate-700 hover:bg-slate-50 font-semibold' }}">Contact</a>
         </div>
     </header>
@@ -170,7 +171,7 @@
                 </div>
             </div>
             
-            <nav class="hidden md:flex gap-5 lg:gap-7 items-center text-sm lg:text-base">
+            <nav class="hidden md:flex gap-4 lg:gap-6 items-center text-sm lg:text-base">
                 <a href="{{ url('/') }}" class="pb-1 border-b-2 transition-all {{ request()->is('/') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Home</a>
                 
                 <!-- About Dropdown Menu -->
@@ -190,7 +191,7 @@
                 </div>
 
                 <a href="{{ route('public.academics.index') }}" class="pb-1 border-b-2 transition-all {{ request()->routeIs('public.academics.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Academics</a>
-                <a href="{{ route('public.ourFacilities.index') }}" class="pb-1 border-b-2 transition-all whitespace-nowrap {{ request()->routeIs('public.ourFacilities.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Our Facilities</a>
+                <a href="{{ route('public.ourFacilities.index') }}" class="pb-1 border-b-2 transition-all whitespace-nowrap {{ request()->routeIs('public.ourFacilities.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Facilities</a>
                 <a href="{{ url('/admission') }}" class="pb-1 border-b-2 transition-all {{ request()->is('admission') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-bold' }}">Admission</a>
                 <!-- Results Dropdown Menu -->
                 <div class="relative group py-2">
@@ -204,6 +205,7 @@
                         <a href="{{ route('public.toppers.index') }}" class="block px-5 py-2.5 text-sm {{ request()->routeIs('public.toppers.*') ? 'text-orange-600 bg-orange-50 font-bold' : 'text-slate-700 hover:bg-gradient-to-r hover:from-orange-500 hover:to-red-500 hover:text-white transition-colors font-semibold' }}">Our Toppers</a>
                     </div>
                 </div>
+                <a href="{{ route('public.gallery.index') }}" class="pb-1 border-b-2 transition-all {{ request()->routeIs('public.gallery.*') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Gallery</a>
                 <a href="{{ url('/contact') }}" class="pb-1 border-b-2 transition-all {{ request()->is('contact') ? 'text-yellow-200 font-bold border-yellow-300' : 'text-white border-transparent hover:text-orange-200 hover:border-orange-200 font-medium' }}">Contact</a>
             </nav>
         </div>

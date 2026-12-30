@@ -40,7 +40,7 @@ class FacilitiesModuleTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertOk()
-            ->assertSee('Our Facilities')
+            ->assertSee('Facilities')
             ->assertSee(route('public.ourFacilities.index'));
 
         $content = $response->getContent();

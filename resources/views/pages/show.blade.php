@@ -38,8 +38,15 @@
         </div>
 
         @if($page->slug === 'contact')
-            <div class="max-w-[95%] xl:max-w-[90%] mx-auto px-4 md:px-8 pb-12">
-                @include('partials.contact_form')
+            <div class="max-w-[95%] xl:max-w-[90%] mx-auto px-4 md:px-8 pb-16 pt-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <div class="lg:col-span-5">
+                        @include('partials.contact_form')
+                    </div>
+                    <div class="lg:col-span-7">
+                        @include('partials.vacancy_section')
+                    </div>
+                </div>
             </div>
         @endif
 
@@ -58,6 +65,19 @@
         <div class="w-full px-6 md:px-12 lg:px-24 py-12 lg:py-16 prose prose-lg prose-slate max-w-none">
             {!! $page->content !!}
         </div>
+
+        @if($page->slug === 'contact')
+            <div class="max-w-[95%] xl:max-w-[90%] mx-auto px-4 md:px-8 pb-16 pt-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <div class="lg:col-span-5">
+                        @include('partials.contact_form')
+                    </div>
+                    <div class="lg:col-span-7">
+                        @include('partials.vacancy_section')
+                    </div>
+                </div>
+            </div>
+        @endif
 
         @if($page->slug === 'about-us')
         <!-- Sub-menu links grid with descriptions -->

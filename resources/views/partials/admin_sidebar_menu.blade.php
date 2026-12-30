@@ -10,6 +10,13 @@
                 </a>
             </li>
             <li>
+                <a href="{{ route('admin.vacancies.index') }}" 
+                   class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.vacancies.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                    <span class="text-lg">💼</span>
+                    <span>Vacancies &amp; Careers</span>
+                </a>
+            </li>
+            <li>
                 <a href="{{ route('admin.homepage.index') }}" 
                    class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {{ request()->routeIs('admin.homepage.*') ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/10' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                     <span class="text-lg">🏠</span>
@@ -42,6 +49,13 @@
                            class="group flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.faculties.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
                             <span class="text-slate-500 font-mono">└─</span>
                             <span>Faculties Page</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.gallery.albums.index') }}"
+                           class="group flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.gallery.*') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                            <span class="text-slate-500 font-mono">└─</span>
+                            <span>Gallery &amp; Downloads</span>
                         </a>
                     </li>
                 </ul>
