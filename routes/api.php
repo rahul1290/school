@@ -32,7 +32,28 @@ Route::get('v1/faculties', [App\Http\Controllers\Api\FacultyController::class, '
 // Public Our Facilities API (active ordered only)
 Route::get('v1/our-facilities', [App\Http\Controllers\Api\FacilitiesController::class, 'publicIndex'])->name('api.v1.ourFacilities.public.index');
 
-Route::middleware('auth:sanctum')->prefix('v1')->name('api.v1.')->group(function () {
+// Parent Mobile App APIs
+Route::prefix('v1/parent')->name('api.v1.parent.')->group(function () {
+    Route::post('/auth/login-verify', [App\Http\Controllers\Api\ParentAuthController::class, 'loginVerify'])->name('auth.loginVerify');
+    Route::post('/auth/login', [App\Http\Controllers\Api\ParentAuthController::class, 'loginWithPin'])->name('auth.login');
+    Route::get('/signed-marksheet/{admission}/{exam}/pdf', [App\Http\Controllers\Api\ParentPortalController::class, 'signedMarksheetPdf'])
+        ->middleware('signed')
+        ->name('signedMarksheetPdf');
+
+    Route::middleware(['auth:sanctum', 'sanctum.parent'])->group(function () {
+        Route::get('/me', [App\Http\Controllers\Api\ParentAuthController::class, 'me'])->name('auth.me');
+        Route::post('/auth/set-pin', [App\Http\Controllers\Api\ParentAuthController::class, 'setPin'])->name('auth.setPin');
+        Route::post('/auth/logout', [App\Http\Controllers\Api\ParentAuthController::class, 'logout'])->name('auth.logout');
+
+        Route::get('/school-hub', [App\Http\Controllers\Api\ParentPortalController::class, 'schoolHub'])->name('schoolHub');
+        Route::get('/children/{admission}/overview', [App\Http\Controllers\Api\ParentPortalController::class, 'childOverview'])->name('children.overview');
+        Route::get('/children/{admission}/progress', [App\Http\Controllers\Api\ParentPortalController::class, 'childProgress'])->name('children.progress');
+        Route::get('/children/{admission}/marksheet/{exam}', [App\Http\Controllers\Api\ParentPortalController::class, 'marksheet'])->name('children.marksheet');
+        Route::get('/children/{admission}/marksheet/{exam}/pdf', [App\Http\Controllers\Api\ParentPortalController::class, 'marksheetPdf'])->name('children.marksheet.pdf');
+    });
+});
+
+Route::middleware(['auth:sanctum', 'sanctum.admin'])->prefix('v1')->name('api.v1.')->group(function () {
     // Admin Academics Management APIs
     Route::prefix('admin/academics')->name('academics.')->group(function () {
         Route::get('/slides', [App\Http\Controllers\Api\AcademicsController::class, 'slidesIndex'])->name('slides.index');
